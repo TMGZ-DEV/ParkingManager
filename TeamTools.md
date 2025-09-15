@@ -15,18 +15,9 @@
 
 ---
 
-## 🔗 Accès rapides (à compléter)
-- Trello : _lien à ajouter_
-- Miro : _lien à ajouter_
-- GitLab (repo) : _lien à ajouter_
-- Teams (channel) : _lien à ajouter_
-- Discord (serveur) : _lien à ajouter_
+## 🔗 Accès rapides
+- Trello : https://trello.com/invite/b/68bec7b696c538bdf69075dc/ATTI6180a49bcb72223f064d07e2f33b0cc5C7CD57A3/sae-s3s4-2025-2026-tminjinnjmanrros
+- Miro : https://miro.com/welcomeonboard/cGlraGw5cmQ3Ym1DRHd5VW5KM1RYYnFCMFZ6NE5wbFloQTBtQWt0dE44VFVUcVB6SXBLUnVVNEcwMG92TWVGa2dUNE1xS1lWNzh6cTJzVlZrQ2FkM2xHb2cvSlJuZG9EZ25FemQ2M0xqV2FISXNJeE1iZUpaYXRwNkJqc0R6QzBhWWluRVAxeXRuUUgwWDl3Mk1qRGVRPT0hdjE=?share_link_id=178494312318
+- GitLab (repo) : https://gitlab.info.iut-tlse3.fr/tmin_jinn_jman_rros/sae-s3s4-2025-2026-tmin_jinn_jman_rros/-/tree/d761f7feed50a3168935e439551d45b721ac3391/
+- Teams (channel) : https://teams.live.com/l/invite/FEAw1KOipyCWUj-Ng
 
----
-
-## ✅ Bonnes pratiques
-
-- Créer une **issue GitLab** pour chaque tâche Trello importante.
-- Lier les **MR** (Merge Requests) aux issues correspondantes.
-- Nommer les branches : `feature/<courte-description>` ou `fix/<courte-description>`.
-- Réunions rapides sur **Teams** ; dépôts de fichiers volumineux via **Discord**.
