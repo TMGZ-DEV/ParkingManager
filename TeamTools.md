@@ -4,6 +4,7 @@
 
 - **Microsoft Teams** — messagerie instantanée, visios d’équipe, partage rapide.
 - **Discord** — échanges informels et **envoi de fichiers** (salon #fichiers).
+- **Google Drive** — Pour le partage de fichiers et la rédaction.
 
 ---
 
@@ -12,6 +13,7 @@
 - **Trello** — gestion du backlog, tâches par sprint, checklists.
 - **Miro** — **Story Mapping** (epics → user stories → tâches).
 - **GitLab** — dépôt du code & suivi **Sprint 0** (issues, milestones, MRs).
+- **Looping** — création du MCD.
 
 ---
 
