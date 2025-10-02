@@ -9,30 +9,30 @@ import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 
-import views.refactor.JButton;
-import views.refactor.JLabel;
-import views.refactor.JPasswordField;
-import views.refactor.JTextField;
+import controllers.JButton;
+import controllers.JLabel;
+import controllers.JPasswordField;
+import controllers.JTextField;
+import services.ConnectionService;
 
 @SuppressWarnings("serial")
 public class Login extends JPanel{
-
-public Login() {
-		
-		setSize(500, 720);
+	
+	public Login() {
+	
 		setLayout(new BorderLayout(25, 25));
 		setBorder(BorderFactory.createEmptyBorder(200, 50, 250, 50));
 		
-		add(new views.refactor.JLabel("Login", 30, 1, Color.MAGENTA), BorderLayout.NORTH);
+		add(new controllers.JLabel("Login", 30, 1, Color.MAGENTA), BorderLayout.NORTH);
 		
 		JPanel center = new JPanel(new GridLayout(4, 2, 25, 25));
 		
-		center.add(new views.refactor.JLabel("Mail:", 20, 1, Color.BLACK));
+		center.add(new controllers.JLabel("Mail:", 20, 1, Color.BLACK));
 		JTextField mail = new JTextField(0, 20);
 		center.add(mail);
 		
 		
-		center.add(new views.refactor.JLabel("Mot de Passe:", 23, 1, Color.BLACK));
+		center.add(new controllers.JLabel("Mot de Passe:", 23, 1, Color.BLACK));
 		JPasswordField password = new JPasswordField(0, 20);
 		center.add(password);
 		
@@ -47,7 +47,7 @@ public Login() {
 		ActionListener createAccAction = new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				NavigationMenu.switchTo(new Register());
+				NavigationMenu.switchTo(new Register(), 500, 720, false);
 				
 			}
 		};
@@ -65,11 +65,15 @@ public Login() {
 				if (identifiant == "" || identifiant.isEmpty()) {
 					errorMail.setVisible(true);
 				}
-				if (pwd
-						== "" || pwd.isEmpty()) {
+				if (pwd == "" || pwd.isEmpty()) {
 					errorPwd.setVisible(true);
 				}
 		
+				if (ConnectionService.loginIsOk(identifiant, pwd)) {
+					//NavigationMenu.switchTo(ParkingManager.getParkingManager(), 1080, 720, true);
+				} else {
+
+				}
 				
 				
 				

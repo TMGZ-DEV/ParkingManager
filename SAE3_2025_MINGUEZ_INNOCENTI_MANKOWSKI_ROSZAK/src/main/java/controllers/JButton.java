@@ -1,4 +1,4 @@
-package views.refactor;
+package controllers;
 
 import java.awt.Color;
 import java.awt.Font;
