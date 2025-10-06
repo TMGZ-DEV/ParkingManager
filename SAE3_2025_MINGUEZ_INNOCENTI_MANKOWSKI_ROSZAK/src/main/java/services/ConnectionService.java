@@ -1,14 +1,16 @@
 package services;
 
+import java.sql.SQLException;
+
 import models.Contact;
 
 public class ConnectionService {
 
 	public ConnectionService() {}
 	
-	public static boolean loginIsOk(String user, String pwd) {
+	public static boolean loginIsOk(SQLService serviceSQL, String user, String pwd) throws SQLException {
 		
-		for (Contact c : SQLService.getContacts()) {
+		for (Contact c : serviceSQL.getContacts()) {
 			if (user.equals(c.getMail())){
 				if (PasswordService.verify(pwd, c.getPasswordHash())) {
 					return true;
@@ -18,8 +20,8 @@ public class ConnectionService {
 		return false;
 	}
 	
-	public static boolean registerNotExist(String user) {
-		for (Contact c : SQLService.getContacts()) {
+	public static boolean registerNotExist(SQLService serviceSQL, String user) throws SQLException {
+		for (Contact c : serviceSQL.getContacts()) {
 			if (user.equals(c.getMail())) {
 				return false;
 			}

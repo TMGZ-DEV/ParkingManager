@@ -1,17 +1,19 @@
 package models;
 
+import models.enums.VehicleType;
+
 public class ParkingArea {
 
 	
 	private int _idParkingArea;
 	private int _nbPlace;
-	private ParkingType _idParkingType;
+	private VehicleType _parkingType;
 	private Parking _idParking;
 	
-	public ParkingArea(int parkingArea, int nbPlace, ParkingType parkingType, Parking parking) {
+	public ParkingArea(int parkingArea, int nbPlace, VehicleType parkingType, Parking parking) {
 		this._idParkingArea = parkingArea;
 		this._nbPlace = nbPlace;
-		this._idParkingType = parkingType;
+		this._parkingType = parkingType;
 		this._idParking = parking;
 	}
 
@@ -23,8 +25,8 @@ public class ParkingArea {
 		return this._nbPlace;
 	}
 
-	public ParkingType getParkingType() {
-		return this._idParkingType;
+	public VehicleType getParkingType() {
+		return this._parkingType;
 	}
 
 	public Parking getParking() {

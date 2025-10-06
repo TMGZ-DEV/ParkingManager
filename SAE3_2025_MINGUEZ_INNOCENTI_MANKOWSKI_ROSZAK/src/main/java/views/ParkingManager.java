@@ -3,6 +3,10 @@ package views;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
+
+import services.SQLService;
+import views.admin.AdminManager;
+
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JMenu;
@@ -19,7 +23,7 @@ public class ParkingManager extends JFrame {
 
 
 
-	public ParkingManager() {
+	public ParkingManager(SQLService serviceSQL) {
 		
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
@@ -32,10 +36,14 @@ public class ParkingManager extends JFrame {
 		
 		JMenuItem menuAdmin = new JMenuItem("Admin");
 		menuAdmin.addActionListener(e -> {
-				AdminManager frame = new AdminManager();
+			try {
+				AdminManager frame = new AdminManager(serviceSQL);
 				frame.setSize(1080, 720);
 				frame.setVisible(true);
 				this.dispose();
+			} catch (Exception ex){
+				ex.printStackTrace();
+			}
 		});
 		
 		JMenuItem menuExit = new JMenuItem("Exit");
@@ -43,7 +51,6 @@ public class ParkingManager extends JFrame {
 		
 		menuBar.add(menuFile);
 		menuFile.add(menuAdmin);
-		menuFile.add(menuExit);
 		menuFile.add(menuExit);
 		
 		menuBar.add(Box.createHorizontalGlue());
@@ -53,7 +60,7 @@ public class ParkingManager extends JFrame {
 		Image accIconScaled = accountIconSource.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
 		ImageIcon accountIcon = new ImageIcon(accIconScaled);
 		
-		JMenu accountMenu = new JMenu();         // pas de texte, juste l’icône
+		JMenu accountMenu = new JMenu();
         accountMenu.setIcon(accountIcon);
         accountMenu.setToolTipText("Account");
 		
@@ -69,7 +76,9 @@ public class ParkingManager extends JFrame {
 
         JMenuItem menuLogout = new JMenuItem("Log Out");
         menuLogout.addActionListener(e -> {
-            // log out
+			NavigationMenu.initialize(serviceSQL);
+		
+			this.dispose();
         });
         
         accountMenu.add(menuProfile);

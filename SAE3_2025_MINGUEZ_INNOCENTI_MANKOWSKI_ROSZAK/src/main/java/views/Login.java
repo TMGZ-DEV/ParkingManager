@@ -3,36 +3,40 @@ package views;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.SQLException;
 
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
-import controllers.JButton;
-import controllers.JLabel;
-import controllers.JPasswordField;
-import controllers.JTextField;
 import services.ConnectionService;
+import services.SQLService;
+import views.refactor.JButton;
+import views.refactor.JLabel;
+import views.refactor.JPasswordField;
+import views.refactor.JTextField;
 
 @SuppressWarnings("serial")
 public class Login extends JPanel{
 	
-	public Login() {
+	public Login(SQLService serviceSQL) {
 	
 		setLayout(new BorderLayout(25, 25));
 		setBorder(BorderFactory.createEmptyBorder(200, 50, 250, 50));
 		
-		add(new controllers.JLabel("Login", 30, 1, Color.MAGENTA), BorderLayout.NORTH);
+		add(new views.refactor.JLabel("Login", 30, 1, Color.MAGENTA), BorderLayout.NORTH);
 		
 		JPanel center = new JPanel(new GridLayout(4, 2, 25, 25));
 		
-		center.add(new controllers.JLabel("Mail:", 20, 1, Color.BLACK));
+		center.add(new views.refactor.JLabel("Mail:", 20, 1, Color.BLACK));
 		JTextField mail = new JTextField(0, 20);
 		center.add(mail);
 		
 		
-		center.add(new controllers.JLabel("Mot de Passe:", 23, 1, Color.BLACK));
+		center.add(new views.refactor.JLabel("Mot de Passe:", 23, 1, Color.BLACK));
 		JPasswordField password = new JPasswordField(0, 20);
 		center.add(password);
 		
@@ -47,7 +51,7 @@ public class Login extends JPanel{
 		ActionListener createAccAction = new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				NavigationMenu.switchTo(new Register(), 500, 720, false);
+				NavigationMenu.switchTo(new Register(serviceSQL), 500, 720, false);
 				
 			}
 		};
@@ -69,10 +73,19 @@ public class Login extends JPanel{
 					errorPwd.setVisible(true);
 				}
 		
-				if (ConnectionService.loginIsOk(identifiant, pwd)) {
-					//NavigationMenu.switchTo(ParkingManager.getParkingManager(), 1080, 720, true);
-				} else {
+				try {
+					if (ConnectionService.loginIsOk(serviceSQL, identifiant, pwd)) {
+						ParkingManager frame = new ParkingManager(serviceSQL);
+						frame.setSize(1080, 720);
+						frame.setVisible(true);
+					
+						closeWindow();
+					} else {
 
+					}
+				} catch (SQLException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
 				}
 				
 				
@@ -87,5 +100,10 @@ public class Login extends JPanel{
 		
 		add(center, BorderLayout.CENTER);
 		
+	}
+	
+	private void closeWindow() {
+        Window window = SwingUtilities.getWindowAncestor(Login.this);
+        window.dispose();
 	}
 }

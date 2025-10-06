@@ -6,14 +6,16 @@ import java.awt.Toolkit;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import services.SQLService;
+
 public class NavigationMenu {
 
 	private static JFrame frame;
 	
-	public static void initialize() {
+	public static void initialize(SQLService serviceSQL) {
 		frame = new JFrame("Gestion Parking");
 		frame.setResizable(false);
-		frame.getContentPane().add(new Register());
+		frame.getContentPane().add(new Register(serviceSQL));
 		frame.setSize(500, 720);
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);

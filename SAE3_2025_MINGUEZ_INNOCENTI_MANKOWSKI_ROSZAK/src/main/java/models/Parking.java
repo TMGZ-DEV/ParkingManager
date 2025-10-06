@@ -1,5 +1,7 @@
 package models;
 
+import models.enums.Color;
+
 public class Parking {
 
 	private int _idParking;
@@ -8,18 +10,20 @@ public class Parking {
 	private String _adress;
 	private String _city;
 	private String _postalCode;
-	private PriceArea _idPriceArea;
+	private Color _priceArea;
+	private ParkingArea[] _parkingAreas;
 	
 	public Parking(int _idParking, String _label, double _height, 
 			String _adress, String _city, String postalCode,
-			PriceArea priceArea) {
+			Color priceArea, ParkingArea[] parkingAreas) {
 		this._idParking = _idParking;
 		this._label = _label;
 		this._height = _height;
 		this._adress = _adress;
 		this._city = _city;
 		this._postalCode = postalCode;
-		this._idPriceArea = priceArea;
+		this._priceArea = priceArea;
+		this._parkingAreas = parkingAreas;
 	}
 
 	public int getIdParking() {
@@ -46,8 +50,12 @@ public class Parking {
 		return this._postalCode;
 	}
 
-	public PriceArea getPriceArea() {
-		return this._idPriceArea;
+	public Color getPriceArea() {
+		return this._priceArea;
+	}
+
+	public ParkingArea[] getParkingAreas() {
+		return _parkingAreas;
 	}
 	
 

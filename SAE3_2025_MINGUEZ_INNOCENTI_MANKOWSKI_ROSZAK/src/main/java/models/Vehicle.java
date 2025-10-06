@@ -1,18 +1,20 @@
 package models;
 
+import models.enums.VehicleType;
+
 public class Vehicle {
 
 	
 	private String _immat;
 	private double _height;
-	private VehicleType _idVType;
+	private VehicleType _vehicleTYpe;
 	private Contact _idContact;
 	
 	
 	public Vehicle(String immat, double height, VehicleType vType, Contact contact) {
 		this._immat = immat;
 		this._height = height;
-		this._idVType = vType;
+		this._vehicleTYpe = vType;
 		this._idContact = contact;
 	}
 
@@ -28,7 +30,7 @@ public class Vehicle {
 
 
 	public VehicleType getVehicleType() {
-		return this._idVType;
+		return this._vehicleTYpe;
 	}
 
 
