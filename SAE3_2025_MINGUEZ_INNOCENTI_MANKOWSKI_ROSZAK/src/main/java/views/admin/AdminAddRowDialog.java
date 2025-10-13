@@ -46,6 +46,7 @@ public class AdminAddRowDialog extends JDialog {
     static {
         _enumByColumn.put("dbo.parking.color", models.enums.Color.class);
         _enumByColumn.put("dbo.vehicle.vehicletype", models.enums.VehicleType.class);
+        _enumByColumn.put("dbo.parkingarea.labeltype", models.enums.VehicleType.class);
     }
     private static String enumKey(String schema, String table, String column) {
         return (schema + "." + table + "." + column).toLowerCase();
