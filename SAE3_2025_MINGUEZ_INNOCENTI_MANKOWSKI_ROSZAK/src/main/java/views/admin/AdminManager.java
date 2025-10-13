@@ -1,6 +1,5 @@
 package views.admin;
 
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 
 import java.awt.BorderLayout;
@@ -28,7 +27,7 @@ import javax.swing.JTextArea;
 import javax.swing.JOptionPane;
 
 @SuppressWarnings("serial")
-public class AdminManager extends JFrame {
+public class AdminManager extends JPanel {
 
 	private SQLService serviceSQL;
 	
@@ -42,11 +41,8 @@ public class AdminManager extends JFrame {
     public AdminManager(SQLService serviceSQL) {
     	this.serviceSQL = serviceSQL;
     	
-        setTitle("Admin – Gestion des tables");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1080, 720);
-        setLocationRelativeTo(null);
-        getContentPane().setLayout(new BorderLayout());
+    	setLayout(new BorderLayout());
+        setBorder(new EmptyBorder(10, 10, 10, 10));
 
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBorder(new EmptyBorder(8,8,8,8));
@@ -62,9 +58,10 @@ public class AdminManager extends JFrame {
         right.add(_btnEdit);
         right.add(_btnAdd);
         topBar.add(right, BorderLayout.EAST);
+        
+        add(topBar, BorderLayout.NORTH);
+        add(new JScrollPane(_table), BorderLayout.CENTER);
 
-        getContentPane().add(topBar, BorderLayout.NORTH);
-        getContentPane().add(new JScrollPane(_table), BorderLayout.CENTER);
         _table.setRowHeight(26);
         _table.setFillsViewportHeight(true);
         _table.getSelectionModel().addListSelectionListener(e -> {

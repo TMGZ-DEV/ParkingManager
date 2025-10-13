@@ -1,4 +1,4 @@
-package views;
+package views.log;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -14,6 +14,8 @@ import javax.swing.SwingUtilities;
 
 import services.ConnectionService;
 import services.SQLService;
+import views.NavigationMenu;
+import views.ParkingManager;
 import views.refactor.JButton;
 import views.refactor.JPasswordField;
 import views.refactor.JTextField;

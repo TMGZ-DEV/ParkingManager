@@ -6,7 +6,6 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.Window;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -59,15 +58,14 @@ public class AdminAddRowDialog extends JDialog {
     }
     private boolean _saved = false;
 
-    public AdminAddRowDialog(Window owner, SQLService serviceSQL, String schema, String tableName) throws Exception {
-        super(owner, "Ajouter une ligne – " + tableName, ModalityType.APPLICATION_MODAL);
+    public AdminAddRowDialog(AdminManager adminManager, SQLService serviceSQL, String schema, String tableName) throws Exception {
         this.serviceSQL = serviceSQL;
         this._schema = schema;
         this._tableName = tableName;
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(620, 560);
-        setLocationRelativeTo(owner);
+        setLocationRelativeTo(adminManager);
         setLayout(new BorderLayout(12, 12));
         ((JComponent) getContentPane()).setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 

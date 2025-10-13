@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import services.SQLService;
+import views.log.Register;
 
 public class NavigationMenu {
 

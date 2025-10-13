@@ -2,10 +2,9 @@ package views;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
-
 import services.SQLService;
 import views.admin.AdminManager;
+import views.profile.Profile;
 
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -15,18 +14,28 @@ import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import java.awt.Image;
 import java.util.Objects;
+import java.awt.CardLayout;
 
 public class ParkingManager extends JFrame {
 
 	private static final long serialVersionUID = 1L;
+	
 	private JPanel contentPane;
+	private CardLayout cardLayout;
+	private SQLService serviceSQL;
 
 
 
 	public ParkingManager(SQLService serviceSQL) {
+		this.serviceSQL = serviceSQL;
 		
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
+		
+		cardLayout = new CardLayout();
+		contentPane = new JPanel(cardLayout);
+		setContentPane(contentPane);
+		
 		
 		JMenuBar menuBar = new JMenuBar();
 		menuBar.setLayout(new BoxLayout(menuBar, BoxLayout.X_AXIS));
@@ -36,14 +45,7 @@ public class ParkingManager extends JFrame {
 		
 		JMenuItem menuAdmin = new JMenuItem("Admin");
 		menuAdmin.addActionListener(e -> {
-			try {
-				AdminManager frame = new AdminManager(serviceSQL);
-				frame.setSize(1080, 720);
-				frame.setVisible(true);
-				this.dispose();
-			} catch (Exception ex){
-				ex.printStackTrace();
-			}
+			showView("Admin");
 		});
 		
 		JMenuItem menuExit = new JMenuItem("Exit");
@@ -64,9 +66,9 @@ public class ParkingManager extends JFrame {
         accountMenu.setIcon(accountIcon);
         accountMenu.setToolTipText("Account");
 		
-        JMenuItem menuProfile = new JMenuItem("Profil");
+        JMenuItem menuProfile = new JMenuItem("Profile");
         menuProfile.addActionListener(e -> {
-        	// Prolile
+        	showView("Profile");
         });
 
         JMenuItem menuSettings = new JMenuItem("Settings");
@@ -87,12 +89,30 @@ public class ParkingManager extends JFrame {
         accountMenu.add(menuLogout);
         
         menuBar.add(accountMenu);
-        
-		contentPane = new JPanel();
-		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
-		setContentPane(contentPane);
 
 		
+	}
+	
+	private void showView(String viewName) {
+		
+		switch(viewName) {
+			case "Admin" : {
+				contentPane.removeAll();                                 
+		        contentPane.add(new AdminManager(serviceSQL), "Admin"); 
+		        contentPane.revalidate();                               
+		        contentPane.repaint();
+		        cardLayout.show(contentPane, "Admin");
+		        break;
+			}
+			case "Profile" : {
+	            contentPane.removeAll();
+	            contentPane.add(new Profile(serviceSQL), "Profile");
+	            contentPane.revalidate();
+	            contentPane.repaint();
+	            cardLayout.show(contentPane, "Profile");
+	            break;
+			}
+		}
 	}
 	
 	
