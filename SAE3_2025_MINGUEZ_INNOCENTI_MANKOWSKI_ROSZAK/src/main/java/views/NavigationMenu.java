@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import services.SQLService;
+import views.log.RegisterView;
 
 public class NavigationMenu {
 
@@ -15,7 +16,7 @@ public class NavigationMenu {
 	public static void initialize(SQLService serviceSQL) {
 		frame = new JFrame("Gestion Parking");
 		frame.setResizable(false);
-		frame.getContentPane().add(new Register(serviceSQL));
+		frame.getContentPane().add(new RegisterView(serviceSQL));
 		frame.setSize(500, 720);
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);

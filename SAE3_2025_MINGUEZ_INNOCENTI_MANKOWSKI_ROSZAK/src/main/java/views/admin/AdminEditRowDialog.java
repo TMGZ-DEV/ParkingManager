@@ -28,7 +28,7 @@ public class AdminEditRowDialog extends JDialog {
     static {
         _enumByColumn.put("dbo.parking.color", models.enums.Color.class);
         _enumByColumn.put("dbo.vehicle.vehicletype", models.enums.VehicleType.class);
-
+        _enumByColumn.put("dbo.parkingarea.labeltype", models.enums.VehicleType.class);
     }
     private static String enumKey(String schema, String table, String column) {
         return (schema + "." + table + "." + column).toLowerCase();
@@ -40,10 +40,9 @@ public class AdminEditRowDialog extends JDialog {
         return new DefaultComboBoxModel<>(items);
     }
 
-    public AdminEditRowDialog(Window owner, SQLService serviceSQL, String schema,
+    public AdminEditRowDialog(AdminManager adminManager, SQLService serviceSQL, String schema,
     		String table, List<ColumnMetaData> columns, Map<String, Object> initialValues,
     		List<String> pkCols, Object[] pkVals) throws Exception {
-        super(owner, "Modifier – " + table, ModalityType.APPLICATION_MODAL);
         this._serviceSQL = serviceSQL;
         this._schema = schema;
         this._table = table;
@@ -54,7 +53,7 @@ public class AdminEditRowDialog extends JDialog {
 
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(640, 580);
-        setLocationRelativeTo(owner);
+        setLocationRelativeTo(adminManager);
         setLayout(new BorderLayout(12, 12));
         ((JComponent) getContentPane()).setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 

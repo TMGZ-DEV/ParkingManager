@@ -9,15 +9,37 @@ public class Contact {
 	private String _phone;
 	private String _mail;
 	private String _passwordHash;
+	private String _adress;
+	private String _postalCode;
+	private String _city;
+	private String _country;
 	
 	public Contact(int idContact, String firstName, String lastName,
-			String phone, String mail, String passwordHash) {
+			String phone, String mail, String passwordHash, String adress, String postalCode, String city, String country) {
 		this._idContact = idContact;
 		this._firstName = firstName;
 		this._lastName = lastName;
 		this._phone = phone;
 		this._mail = mail;
 		this._passwordHash = passwordHash;
+		this._adress = adress;
+		this._postalCode = postalCode;
+		this._city = city;
+		this._country = country;
+		
+	}
+	
+	public Contact(String firstName, String lastName,
+			String phone, String mail, String passwordHash, String adress, String postalCode, String city, String country) {
+		this._firstName = firstName;
+		this._lastName = lastName;
+		this._phone = phone;
+		this._mail = mail;
+		this._passwordHash = passwordHash;
+		this._adress = adress;
+		this._postalCode = postalCode;
+		this._city = city;
+		this._country = country;
 		
 	}
 	
@@ -31,7 +53,7 @@ public class Contact {
 		
 	}
 
-	public int get_idContact() {
+	public int getIdContact() {
 		return _idContact;
 	}
 	
@@ -55,6 +77,23 @@ public class Contact {
 	public String getPasswordHash() {
 		return this._passwordHash;
 	}
+	
+	public String getAdress() {
+		return this._adress;
+	}
+	
+	public String getPostalCode() {
+		return this._postalCode;
+	}
+	
+	public String getCity() {
+		return this._city;
+	}
+	
+	public String getCountry() {
+		return this._country;
+	}
+	
 
 	
 }
