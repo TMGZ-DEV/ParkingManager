@@ -16,4 +16,9 @@ public class JButton extends javax.swing.JButton {
 		setBackground(background);
 		setForeground(foreground);
 	}
+	
+	public JButton(String text) {
+		super(text);
+
+	}
 }
