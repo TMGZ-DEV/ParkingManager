@@ -4,15 +4,19 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Time;
+import java.sql.Timestamp;
 import java.sql.Types;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -25,7 +29,9 @@ import javax.swing.DefaultComboBoxModel;
 
 import models.ColumnMetaData;
 import models.Contact;
+import models.PaymentCard;
 import models.dao.ContactDao;
+import models.dao.PaymentCardDao;
 
 public class SQLService {
 	
@@ -94,7 +100,7 @@ public class SQLService {
 
 		Statement statement = this.getConnectionDB().createStatement();
 
-        String sqlQuery = "SELECT IdContact, FirstName, LastName, Phone, Mail, PasswordHash FROM CONTACT";
+        String sqlQuery = "SELECT IdContact, FirstName, LastName, Phone, Mail, PasswordHash, Adress, PostalCode, City, Country FROM CONTACT";
     	
         resQuery = statement.executeQuery(sqlQuery);
         	
@@ -104,19 +110,70 @@ public class SQLService {
         			resQuery.getString(3),
         			resQuery.getString(4),
         			resQuery.getString(5),
-        			resQuery.getString(6));
+        			resQuery.getString(6),
+        			resQuery.getString(7),
+        			resQuery.getString(8),
+        			resQuery.getString(9),
+        			resQuery.getString(10));
         	contacts.add(contact);
         }
         return contacts;
         
 	}
 	
+	public Contact getContactById(String id) throws SQLException {
+		Contact contact = null;
+		Statement statement = this.getConnectionDB().createStatement();
+		String sqlQuery = "SELECT IdContact, FirstName, LastName, Phone, Mail, PasswordHash, Adress, PostalCode, City, Country "
+				+ "FROM dbo.CONTACT WHERE Mail = '" + id + "';"; 
+		
+		ResultSet resQuery = statement.executeQuery(sqlQuery);
+		
+		while (resQuery.next()) {
+			contact = new Contact(resQuery.getInt(1),
+	    			resQuery.getString(2),
+	    			resQuery.getString(3),
+	    			resQuery.getString(4),
+	    			resQuery.getString(5),
+	    			resQuery.getString(6),
+	    			resQuery.getString(7),
+	    			resQuery.getString(8),
+	    			resQuery.getString(9),
+	    			resQuery.getString(10));
+		}
+		
+		
+		return contact;
+	}
+	
 	
 	public void insertContact(Contact contact) throws SQLException {
         ContactDao dao = new ContactDao();
         dao.createContact(this.getConnectionDB(), contact); 
-        System.out.println("Contact créé avec succès !");
 	}
+	
+	public void updateContact(Contact contact) throws SQLException {
+		ContactDao dao = new ContactDao();
+		dao.updateContact(this.getConnectionDB(), contact);
+	}
+	
+	public void addPaymentCard(int idContact, PaymentCard card) throws SQLException {
+		PaymentCardDao dao = new PaymentCardDao();
+		dao.createPaymentCard(this.getConnectionDB(), card, idContact);
+	}
+
+	public void updatePasswordHashByMail(String mail, String newHash) throws SQLException {
+	    ContactDao dao = new ContactDao();
+	    dao.updatePasswordByMail(this.getConnectionDB(), mail, newHash);
+	}
+
+
+	
+	
+	// -------------------------------------------------------//
+	// 						  ADMIN							  //
+	// -------------------------------------------------------//
+	
 	
 	public List<String> getTablesNames() throws SQLException{
 		List<String> tables = new ArrayList<>();	
@@ -128,7 +185,6 @@ public class SQLService {
 		}
 		return tables;
 	}
-	
 	
     public static class TableRef {
         private final String _schema;
@@ -431,7 +487,8 @@ public class SQLService {
                 ps.setBigDecimal(idx, bd);
                 break;
             }
-            case Types.TINYINT:    { long n = parseLongStrict(v.toString()); if (n<0||n>255) throw new IllegalArgumentException("TINYINT 0..255 attendu"); ps.setInt(idx,(int)n); break; }
+            case Types.TINYINT:    { 
+            	long n = parseLongStrict(v.toString()); if (n<0||n>255) throw new IllegalArgumentException("TINYINT 0..255 attendu"); ps.setInt(idx,(int)n); break; }
             case Types.SMALLINT:   { long n = parseLongStrict(v.toString()); if (n<Short.MIN_VALUE||n>Short.MAX_VALUE) throw new IllegalArgumentException("SMALLINT hors borne"); ps.setShort(idx,(short)n); break; }
             case Types.INTEGER:    { long n = parseLongStrict(v.toString()); if (n<Integer.MIN_VALUE||n>Integer.MAX_VALUE) throw new IllegalArgumentException("INT hors borne"); ps.setInt(idx,(int)n); break; }
             case Types.BIGINT:     { long n = parseLongStrict(v.toString()); ps.setLong(idx,n); break; }
@@ -446,32 +503,32 @@ public class SQLService {
 
             // ---------- Temps / Date / Datetime ----------
             case Types.TIME: {
-                if (v instanceof java.sql.Time) { ps.setTime(idx, (java.sql.Time) v); break; }
+                if (v instanceof Time) { ps.setTime(idx, (Time) v); break; }
                 ps.setTime(idx, toSqlTime(v.toString()));
                 break;
             }
             case Types.DATE: {
-                if (v instanceof java.sql.Date) { ps.setDate(idx, (java.sql.Date) v); break; }
-                if (v instanceof java.util.Date) { ps.setDate(idx, new java.sql.Date(((java.util.Date)v).getTime())); break; }
-                if (v instanceof LocalDate) { ps.setDate(idx, java.sql.Date.valueOf((LocalDate)v)); break; }
-                ps.setDate(idx, toSqlDate(v.toString()));  // ← parse "yyyy-MM-dd" ou "dd/MM/yyyy"
+                if (v instanceof Date) { ps.setDate(idx, (Date) v); break; }
+                if (v instanceof Date) { ps.setDate(idx, new Date(((Date)v).getTime())); break; }
+                if (v instanceof LocalDate) { ps.setDate(idx, Date.valueOf((LocalDate)v)); break; }
+                ps.setDate(idx, toSqlDate(v.toString()));
                 break;
             }
             case Types.TIMESTAMP:
             case Types.TIMESTAMP_WITH_TIMEZONE: {
-                if (v instanceof java.sql.Timestamp) {
-                    ps.setTimestamp(idx, (java.sql.Timestamp) v);
+                if (v instanceof Timestamp) {
+                    ps.setTimestamp(idx, (Timestamp) v);
                     break;
                 }
-                if (v instanceof java.util.Date) {
-                    ps.setTimestamp(idx, new java.sql.Timestamp(((java.util.Date) v).getTime()));
+                if (v instanceof Date) {
+                    ps.setTimestamp(idx, new Timestamp(((Date) v).getTime()));
                     break;
                 }
-                if (v instanceof java.time.LocalDateTime) {
-                    ps.setTimestamp(idx, java.sql.Timestamp.valueOf((java.time.LocalDateTime) v));
+                if (v instanceof LocalDateTime) {
+                    ps.setTimestamp(idx, Timestamp.valueOf((LocalDateTime) v));
                     break;
                 }
-                ps.setTimestamp(idx, toSqlTimestamp(v.toString())); // parse string → Timestamp
+                ps.setTimestamp(idx, toSqlTimestamp(v.toString()));
                 break;
             }
 
@@ -496,25 +553,24 @@ public class SQLService {
     	String in = s.trim();
     	for (String p : DATE_PATTERNS) {
     		try { 
-    			return new java.sql.Date(new SimpleDateFormat(p).parse(in).getTime()); 
+    			return new Date(new SimpleDateFormat(p).parse(in).getTime()); 
     		} catch (ParseException ignored) {}
     	}
     	throw new IllegalArgumentException("Date invalide: " + s + " (formats acceptés: yyyy-MM-dd, dd/MM/yyyy)");
     }
 
-    private static java.sql.Timestamp toSqlTimestamp(String s) {
+    private static Timestamp toSqlTimestamp(String s) {
         String in = s.trim();
         for (String p : DATETIME_PATTERNS) {
             try {
-                java.util.Date d = new java.text.SimpleDateFormat(p).parse(in);
-                return new java.sql.Timestamp(d.getTime());
-            } catch (java.text.ParseException ignore) {}
+                Date d = (Date) new SimpleDateFormat(p).parse(in);
+                return new Timestamp(d.getTime());
+            } catch (ParseException ignore) {}
         }
-        // fallback : seulement une date -> minuit
         try {
-            java.util.Date d = new java.text.SimpleDateFormat("yyyy-MM-dd").parse(in);
-            return new java.sql.Timestamp(d.getTime());
-        } catch (java.text.ParseException ignore) {}
+            Date d = (Date) new SimpleDateFormat("yyyy-MM-dd").parse(in);
+            return new Timestamp(d.getTime());
+        } catch (ParseException ignore) {}
         throw new IllegalArgumentException("Datetime invalide: " + s + " (ex: 2025-06-10 14:30)");
     }
     
@@ -553,14 +609,14 @@ public class SQLService {
         return t.equals("1") || t.equals("true") || t.equals("vrai") || t.equals("yes") || t.equals("oui");
     }
 
-    private static java.sql.Time toSqlTime(String s) {
+    private static Time toSqlTime(String s) {
         String[] pats = {"HH:mm", "HH:mm:ss", "HH:mm:ss.SSS", "HH:mm:ss.SSSSSS", "HH:mm:ss.SSSSSSS"};
         for (String p : pats) {
             try {
-                return java.sql.Time.valueOf(LocalTime.parse(s.trim(), DateTimeFormatter.ofPattern(p)));
+                return Time.valueOf(LocalTime.parse(s.trim(), DateTimeFormatter.ofPattern(p)));
             } catch (Exception ignore) {}
         }
-        return java.sql.Time.valueOf(LocalTime.parse(s.trim()));
+        return Time.valueOf(LocalTime.parse(s.trim()));
     }
     
 
