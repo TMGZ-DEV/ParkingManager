@@ -2,10 +2,11 @@ package views;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
 
+import models.Contact;
 import services.SQLService;
 import views.admin.AdminManager;
+import views.profile.Profile;
 
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -14,19 +15,37 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import java.awt.Image;
+import java.sql.SQLException;
 import java.util.Objects;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
 
 public class ParkingManager extends JFrame {
 
 	private static final long serialVersionUID = 1L;
+	
 	private JPanel contentPane;
-
-
-
-	public ParkingManager(SQLService serviceSQL) {
+	private CardLayout cardLayout;
+	private SQLService serviceSQL;
+	private Contact contact;
+	
+	
+	@SuppressWarnings("deprecation")
+	public ParkingManager(SQLService serviceSQL, Contact contact) throws SQLException {
+		this.serviceSQL = serviceSQL;
+		this.contact = contact;
 		
+		setTitle("Parking Manager");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
+		
+		cardLayout = new CardLayout();
+		contentPane = new JPanel(cardLayout);
+		setContentPane(contentPane);
+		
+		JPanel parkingManager = new JPanel(new BorderLayout());
+		contentPane.add(parkingManager, "ParkingManager");
+		showView("ParkingManager");
 		
 		JMenuBar menuBar = new JMenuBar();
 		menuBar.setLayout(new BoxLayout(menuBar, BoxLayout.X_AXIS));
@@ -37,12 +56,9 @@ public class ParkingManager extends JFrame {
 		JMenuItem menuAdmin = new JMenuItem("Admin");
 		menuAdmin.addActionListener(e -> {
 			try {
-				AdminManager frame = new AdminManager(serviceSQL);
-				frame.setSize(1080, 720);
-				frame.setVisible(true);
-				this.dispose();
-			} catch (Exception ex){
-				ex.printStackTrace();
+				showView("Admin");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
 			}
 		});
 		
@@ -52,6 +68,10 @@ public class ParkingManager extends JFrame {
 		menuBar.add(menuFile);
 		menuFile.add(menuAdmin);
 		menuFile.add(menuExit);
+		
+		if (!this.contact.getMail().equals("admin")) {
+			menuAdmin.hide();
+		}
 		
 		menuBar.add(Box.createHorizontalGlue());
 		
@@ -64,9 +84,13 @@ public class ParkingManager extends JFrame {
         accountMenu.setIcon(accountIcon);
         accountMenu.setToolTipText("Account");
 		
-        JMenuItem menuProfile = new JMenuItem("Profil");
+        JMenuItem menuProfile = new JMenuItem("Profile");
         menuProfile.addActionListener(e -> {
-        	// Prolile
+        	try {
+				showView("Profile");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
+			}
         });
 
         JMenuItem menuSettings = new JMenuItem("Settings");
@@ -87,12 +111,28 @@ public class ParkingManager extends JFrame {
         accountMenu.add(menuLogout);
         
         menuBar.add(accountMenu);
-        
-		contentPane = new JPanel();
-		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
-		setContentPane(contentPane);
 
 		
+	}
+	
+	public void showView(String viewName) throws SQLException {
+		
+		switch(viewName) {
+			case "ParkingManager" : {
+				cardLayout.show(contentPane, "ParkingManager");
+                break;
+			}
+			case "Admin" : {                               
+		        contentPane.add(new AdminManager(serviceSQL), "Admin"); 
+		        cardLayout.show(contentPane, "Admin");
+		        break;
+			}
+			case "Profile" : {
+	            contentPane.add(new Profile(this, serviceSQL, serviceSQL.getContactById(this.contact.getMail())), "Profile");
+	            cardLayout.show(contentPane, "Profile");
+	            break;
+			}
+		}
 	}
 	
 	
