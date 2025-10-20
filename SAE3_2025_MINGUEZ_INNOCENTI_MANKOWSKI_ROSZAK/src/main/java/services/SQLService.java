@@ -161,6 +161,13 @@ public class SQLService {
 		PaymentCardDao dao = new PaymentCardDao();
 		dao.createPaymentCard(this.getConnectionDB(), card, idContact);
 	}
+
+	public void updatePasswordHashByMail(String mail, String newHash) throws SQLException {
+	    ContactDao dao = new ContactDao();
+	    dao.updatePasswordByMail(this.getConnectionDB(), mail, newHash);
+	}
+
+
 	
 	
 	// -------------------------------------------------------//

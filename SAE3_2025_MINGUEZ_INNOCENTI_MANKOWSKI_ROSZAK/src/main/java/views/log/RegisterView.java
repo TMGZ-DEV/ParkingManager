@@ -1,16 +1,9 @@
 package views.log;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.GridLayout;
-import java.awt.Window;
+import java.awt.*;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
-
-import javax.swing.BorderFactory;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 
 import models.Contact;
 import models.Register;
@@ -26,116 +19,180 @@ import views.refactor.JTextField;
 
 @SuppressWarnings("serial")
 public class RegisterView extends JPanel {
-	
+
+    public RegisterView(SQLService serviceSQL) {
+        
+    	setPreferredSize(new Dimension(640, 780));
+        setLayout(new BorderLayout(0, 20));
+        setBorder(BorderFactory.createEmptyBorder(30, 90, 30, 90));
+        setBackground(Color.WHITE);
+        
+
+        // === TITRE ===
+        JLabel title = new JLabel("Welcome", 50, Font.BOLD, new Color(0, 0, 220));
+        title.setHorizontalAlignment(SwingConstants.CENTER);
+        add(title, BorderLayout.NORTH);
+
+        // === FORMULAIRE DANS UNE "CARTE" ===
+        JPanel card = buildFormCard(serviceSQL);
+        add(card, BorderLayout.CENTER);
+
+        // === BOUTONS (en dessous du cadre) ===
+        JPanel buttonPanel = buildButtonPanel(serviceSQL, card);
+        add(buttonPanel, BorderLayout.SOUTH);
+        
+        
+    }
+
+    // ==============================================================
+    // === CONSTRUCTION DU FORMULAIRE DANS UN CADRE ===
+    // ==============================================================
+
+    private JPanel buildFormCard(SQLService serviceSQL) {
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBackground(Color.WHITE);
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(4, 8, 4, 8); // petits espaces verticaux
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+
+        // CHAMP DE SAISIE 
+        JTextField firstName = new JTextField(0, 20);
+        JTextField lastName = new JTextField(0, 20);
+        JTextField phone = new JTextField(0, 20);
+        JTextField mail = new JTextField(0, 20);
+        JPasswordField password = new JPasswordField(0, 20);
+        JPasswordField confirmPassword = new JPasswordField(0, 20);
+
+        addRow(formPanel, gbc, "Nom:", firstName);
+        addRow(formPanel, gbc, "Prénom:", lastName);
+        addRow(formPanel, gbc, "Tel:", phone);
+        addRow(formPanel, gbc, "Mail:", mail);
+        addRow(formPanel, gbc, "Mot de Passe:", password);
+        addRow(formPanel, gbc, "Confirmation:", confirmPassword);
+
+        // === "CARTE" AVEC CADRE ET OMBRE ===
+        JPanel card = new JPanel(new BorderLayout());
+        card.setBackground(Color.WHITE);
+
+        // effet carte avec ombre légère
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 1, 5, 5, new Color(230, 230, 230)), // ombre douce
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(200, 200, 200), 2, true),
+                        BorderFactory.createEmptyBorder(10, 40, 20, 40)
+                )
+        ));
+
+        card.add(formPanel, BorderLayout.CENTER);
+        card.putClientProperty("fields", new JComponent[]{firstName, lastName, phone, mail, password, confirmPassword});
+        return card;
+    }
+
+    // ==============================================================
+    // === AJOUT D’UNE LIGNE (LABEL + CHAMP) ===
+    // ==============================================================
+
+    private void addRow(JPanel panel, GridBagConstraints gbc, String labelText, JComponent field) {
+        JLabel label = new JLabel(labelText, 20, Font.PLAIN, Color.BLACK);
+        label.setHorizontalAlignment(SwingConstants.LEFT);
+
+        gbc.gridx = 0;
+        gbc.gridwidth = 2;
+        panel.add(label, gbc);
+        gbc.gridy++;
+
+        field.setPreferredSize(new Dimension(300, 32));
+        panel.add(field, gbc);
+        gbc.gridy++;
+    }
+
+    // ==============================================================
+    // === PANNEAU DES BOUTONS ===
+    // ==============================================================
+
+    private JPanel buildButtonPanel(SQLService serviceSQL, JPanel card) {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 15));
+        panel.setBackground(Color.WHITE);
+
+        // Récupération des champs stockés dans la carte
+        JComponent[] fields = (JComponent[]) card.getClientProperty("fields");
+        JTextField firstName = (JTextField) fields[0];
+        JTextField lastName = (JTextField) fields[1];
+        JTextField phone = (JTextField) fields[2];
+        JTextField mail = (JTextField) fields[3];
+        JPasswordField password = (JPasswordField) fields[4];
+        JPasswordField confirmPassword = (JPasswordField) fields[5];
+
+     // === BOUTON LOGIN ===
+        ActionListener loginAction = e -> NavigationMenu.switchTo(new LoginView(serviceSQL), false);
+        JButton login = new JButton("Login", 21, Font.PLAIN, loginAction, Color.GRAY, Color.BLACK);
+        login.setPreferredSize(new Dimension(160, 45));
 
 
-	public RegisterView(SQLService serviceSQL) {
-		setLayout(new BorderLayout(25, 25));
-		setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
-		
-		add(new JLabel("Welcome", 27, 1, Color.MAGENTA), BorderLayout.NORTH);
-		
-		JPanel center = new JPanel(new GridLayout(7, 2, 25, 25));
-		
-		center.add(new JLabel("Nom:", 20, 1, Color.BLACK));
-		JTextField firstName = new JTextField(0, 20);
-		center.add(firstName);
-		
-		center.add(new JLabel("Prénom:", 20, 1, Color.BLACK));
-		JTextField lastName = new JTextField(0, 20);
-		center.add(lastName);
-		
-		center.add(new JLabel("Tel:", 20, 1, Color.BLACK));
-		JTextField phone = new JTextField(0, 20);
-		center.add(phone);
-		
-		center.add(new JLabel("Mail:", 20, 1, Color.BLACK));
-		JTextField mail = new JTextField(0, 20);
-		center.add(mail);
-		
-		center.add(new JLabel("Mot de Passe:", 23, 1, Color.BLACK));
-		JPasswordField password = new JPasswordField(0, 20);
-		center.add(password);
-		
-		center.add(new JLabel("Confirmation:", 23, 1, Color.BLACK));
-		JPasswordField confirmPassword = new JPasswordField(0, 20);
-		center.add(confirmPassword);
-		
-		ActionListener loginAction = (e -> {
-			NavigationMenu.switchTo(new LoginView(serviceSQL), 500, 720, false);
-		});
-		
-		JButton login = new JButton("Login", 21, 1, loginAction, Color.GRAY, Color.BLACK);
-		center.add(login);
-		
-		ActionListener createAccountAction = buildCreateAccount(serviceSQL, firstName, lastName, phone, mail, password,
-				confirmPassword);
+        // === BOUTON CREATE ACCOUNT ===
+        ActionListener createAccountAction = buildCreateAccount(serviceSQL, firstName, lastName, phone, mail, password, confirmPassword);
+        JButton createAcc = new JButton("Create Account", 21, Font.PLAIN, createAccountAction,
+                new Color(0, 0, 220), Color.BLACK);
+        createAcc.setPreferredSize(new Dimension(200, 45));
 
-		
-		JButton createAcc = new JButton("Create Account", 21, 1, createAccountAction, Color.MAGENTA, Color.BLACK);
-		center.add(createAcc);
-		
-		add(center, BorderLayout.CENTER);
-		
-		JPanel panel = new JPanel();
-		add(panel, BorderLayout.SOUTH);
-		
-		ActionListener temp = (e -> {
-			ParkingManager frame;
-			try {
-				frame = new ParkingManager(serviceSQL, serviceSQL.getContactById("admin"));
-				frame.setSize(1080, 720);
-				frame.setVisible(true);
-			} catch (SQLException e1) {
-				e1.printStackTrace();
-			}
-		
-			closeWindow();
-		});
-		JButton btnNewButton = new JButton("New button", 21, 1 , temp, Color.gray,Color.black);
+        panel.add(login);
+        panel.add(createAcc);
+        return panel;
+    }
 
-		
-		panel.add(btnNewButton);
-		
-	}
+    // ==============================================================
+    // === LOGIQUE DU BOUTON CREATE ACCOUNT ===
+    // ==============================================================
 
-	private ActionListener buildCreateAccount(SQLService serviceSQL, JTextField firstName, JTextField lastName,
-			JTextField phone, JTextField mail, JPasswordField password, JPasswordField confirmPassword) {
-		ActionListener createAccountAction = (e -> {			
-			if (Register.anyFieldIsEmpty(firstName.getText(), lastName.getText(), phone.getText(), 
-					mail.getText(), new String(password.getPassword()), 
-					new String(confirmPassword.getPassword()))) {
-				JOptionPane.showMessageDialog(this, "Remplir les champs !");
-			} else {
-				if (Register.confirmPasswordIsOk(new String(password.getPassword()), new String(confirmPassword.getPassword()))) {
-					try {
-						if (ConnectionService.registerNotExist(serviceSQL, mail.getText())) {
-							Contact contact = new Contact(lastName.getText(), firstName.getText(), phone.getText(), mail.getText(), PasswordService.hashPassword(new String(password.getPassword()).trim()));
-							serviceSQL.insertContact(contact);
-							ParkingManager frame = new ParkingManager(serviceSQL, contact);
-							frame.setSize(1080, 720);
-							frame.setVisible(true);
-							closeWindow();
-						} else {
-							JOptionPane.showMessageDialog(this, "Compte déjà existant !");
-						}
-					} catch (SQLException e1) {
-						e1.printStackTrace();
-					}
-				} else {
-					JOptionPane.showMessageDialog(this, "Le mot de passe de confirmation est incorrect !");
-				}
+    private ActionListener buildCreateAccount(SQLService serviceSQL, JTextField firstName, JTextField lastName,
+                                              JTextField phone, JTextField mail, JPasswordField password,
+                                              JPasswordField confirmPassword) {
+        return e -> {
+            String pass = new String(password.getPassword());
+            String confirm = new String(confirmPassword.getPassword());
 
-			}
-			
-		});
-		return createAccountAction;
-	}
-	
-	private void closeWindow() {
+            if (Register.anyFieldIsEmpty(firstName.getText(), lastName.getText(), phone.getText(),
+                    mail.getText(), pass, confirm)) {
+                JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs !");
+                return;
+            }
+
+            if (!Register.confirmPasswordIsOk(pass, confirm)) {
+                JOptionPane.showMessageDialog(this, "Le mot de passe de confirmation est incorrect !");
+                return;
+            }
+
+            try {
+                if (ConnectionService.registerNotExist(serviceSQL, mail.getText())) {
+                    Contact contact = new Contact(
+                            lastName.getText(), firstName.getText(), phone.getText(),
+                            mail.getText(), PasswordService.hashPassword(pass.trim())
+                    );
+                    serviceSQL.insertContact(contact);
+
+                    ParkingManager frame = new ParkingManager(serviceSQL, contact);
+                    frame.setSize(1080, 720);
+                    frame.setVisible(true);
+                    closeWindow();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Un compte avec cet email existe déjà !");
+                }
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            }
+        };
+    }
+
+    // ==============================================================
+    // === OUTILS ===
+    // ==============================================================
+
+    private void closeWindow() {
         Window window = SwingUtilities.getWindowAncestor(RegisterView.this);
-        window.dispose();
-	}
-	
-	
+        if (window != null) window.dispose();
+    }
 }

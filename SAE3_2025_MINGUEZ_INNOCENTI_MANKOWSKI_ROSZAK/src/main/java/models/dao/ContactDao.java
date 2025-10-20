@@ -55,4 +55,19 @@ public class ContactDao {
             ps.executeUpdate();
         }
     }
+    
+    public void updatePasswordByMail(Connection con, String mail, String newHash) throws SQLException {
+        if (mail == null) {
+            throw new IllegalArgumentException("Le mail ne peut pas être vide !");
+        }
+
+        String sqlQuery = "UPDATE Contact SET PasswordHash = ? WHERE Mail = ?";
+        
+        try (PreparedStatement ps = con.prepareStatement(sqlQuery)) {
+            ps.setString(1, newHash);
+            ps.setString(2, mail);
+            ps.executeUpdate();
+        }
+    }
+
 }
