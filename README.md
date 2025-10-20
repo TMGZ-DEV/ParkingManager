@@ -28,13 +28,13 @@ The project follows an **Agile Scrum methodology** with iterative sprints to del
 ---
 
 ## 👥 Team Members
-| Role            | Name & Firstname | IUT Email                        | GitLab Username |
-|-----------------|------------------|----------------------------------|-----------------|
-| Product Owner   | Fernendez Pascal | pascal.fernendez@iut-tlse3.fr    | Unknown         |
-| Scrum Master    | Minguez Tom      | tom.minguez@etu.iut-tlse3.fr     | MNT5267A        |
-| Developper      | Innocenti Julien | julien.innocenti@etu.iut-tlse3.fr| NNJ5499A        |
-| Developer       | Mankowski Julien | julien.mankowski@etu.iut-tlse3.fr| MNJ5124A        |
-| Developer       | Roszak Roman     | ...                              | ...             |
+| Role            | Name & Firstname | IUT Email                           | GitLab Username |
+|-----------------|------------------|------------------------------------ |-----------------|
+| Product Owner   | Fernendez Pascal | pascal.fernendez@iut-tlse3.fr       | Unknown         |
+| Scrum Master    | Minguez Tom      | tom.minguez@etu.iut-tlse3.fr        | MNT5267A        |
+| Developper      | Innocenti Julien | julien.innocenti@etu.iut-tlse3.fr   | NNJ5499A        |
+| Developer       | Mankowski Julien | julien.mankowski@etu.iut-tlse3.fr   | MNJ5124A        |
+| Developer       | Roszak Roman     | roman.roszak-croels@etu.iut-tlse3.fr| RSR5187A        |
 
 ---
 
