@@ -1,34 +1,30 @@
-# 🚗 Park'IUT – Parking Management Application for Toulouse
-
-[![GitLab pipeline status](https://img.shields.io/gitlab/pipeline/:namespace/:project?style=flat-square)](https://gitlab.info.iut-tlse3.fr/tmin_jinn_jman_rros/sae-s3s4-2025-2026-tmin_jinn_jman_rros.git)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](e6620f5d786dd111b10b480a22d2c14215aa4e93)
+# 🚗 Park'IUT – Application de Gestion des Parkings de Toulouse
 
 ---
 
-## 📌 Project Overview
-**Park'IUT** is an application designed to simplify parking management in the city of Toulouse.  
-The project addresses both **users** (who need clear information about parking zones, tariffs, availability, and payments) and **administrators** (who need efficient management and monitoring tools).  
+## 📌 Aperçu du projet
+**Park'IUT** est une application conçue pour simplifier la gestion du stationnement à Toulouse.
+Le projet s'adresse aussi bien aux utilisateurs (qui ont besoin d'informations claires sur les zones de stationnement, les tarifs, la disponibilité et les paiements) qu'aux administrateurs (qui ont besoin d'outils de gestion et de suivi performants). 
 
-The project follows an **Agile Scrum methodology** with iterative sprints to deliver incrementally:
-- Display of parking zones (yellow, orange, red, green, blue)
-- List and details of public and relay car parks
-- Real-time availability and tariff information
-- Integrated payment system
-- Management dashboard for administrators
+Le projet suit une méthodologie Agile Scrum avec des sprints itératifs pour livrer progressivement :
+- Affichage des zones de stationnement (jaune, orange, rouge, verte, bleue)
+- Liste et détails des parkings publics et relais
+- Informations sur la disponibilité et les tarifs en temps réel
+- Système de paiement intégré
+- Tableau de bord de gestion pour les administrateurs
 
 ---
 
-## 📖 Table of Contents
-- [Project Overview](#-project-overview)
-- [Team Members](#-team-members)
+## 📖 Table des Matières
+- [Aperçu du projet](#-aperçu-du-projet)
+- [Membres de l'équipe](#-membres-de-l'équipe)
 - [Agile Board](#-agile-board)
 - [Teams Folder](#-teams-folder)
-- [License](#-license)
 
 ---
 
-## 👥 Team Members
-| Role            | Name & Firstname | IUT Email                           | GitLab Username |
+## 👥 Membres de l'équipe
+| Rôle            | Nom & Prénom     | Mail IUT                            | Identifiant IUT |
 |-----------------|------------------|------------------------------------ |-----------------|
 | Product Owner   | Fernendez Pascal | pascal.fernendez@iut-tlse3.fr       | Unknown         |
 | Scrum Master    | Minguez Tom      | tom.minguez@etu.iut-tlse3.fr        | MNT5267A        |
@@ -38,13 +34,13 @@ The project follows an **Agile Scrum methodology** with iterative sprints to del
 
 ---
 
-## 📊 Agile Board
-👉 [Access the GitLab Agile Board](https://gitlab.info.iut-tlse3.fr/tmin_jinn_jman_rros/sae-s3s4-2025-2026-tmin_jinn_jman_rros/-/boards)
+## 📊 Tableau Agile
+👉 [Accéder au tableau Agile de GitLab](https://gitlab.info.iut-tlse3.fr/tmin_jinn_jman_rros/sae-s3s4-2025-2026-tmin_jinn_jman_rros/-/boards)
 
 ---
 
-## 📂 Teams Folder
-👉 [Access the Teams Folder](https://gitlab.info.iut-tlse3.fr/tmin_jinn_jman_rros/sae-s3s4-2025-2026-tmin_jinn_jman_rros.git)
+## 📂 Fichier de l'équipe
+👉 [Accéder au dossier de l'équipe](https://gitlab.info.iut-tlse3.fr/tmin_jinn_jman_rros/sae-s3s4-2025-2026-tmin_jinn_jman_rros.git)
 
 ---
 
