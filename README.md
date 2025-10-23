@@ -44,3 +44,28 @@ Le projet suit une méthodologie Agile Scrum avec des sprints itératifs pour li
 
 ---
 
+
+erDiagram
+    user {
+        INT id PK
+        CHAR(2) state
+        BYTE[] profile_picture
+    }
+
+    user_article {
+        INT user_id PK,FK
+        INT article_id PK,FK "Some comment"
+    }
+
+    article {
+        INT article_id PK
+        VARCHAR(255) slug UK
+    }
+
+    user }|--o{ user_article : author
+    user_article }|--|| article : written
+
+
+
+
+
