@@ -17,9 +17,9 @@ Le projet suit une méthodologie Agile Scrum avec des sprints itératifs pour li
 
 ## 📖 Table des Matières
 - [Aperçu du projet](#-aperçu-du-projet)
-- [Membres de l'équipe](#-membres-de-l-'-équipe)
+- [Membres de l'équipe](#-membres-de-lequipe)
 - [Tableau Agile](#-tableau-agile)
-- [Fichier de l'équipe](#-fichier-de-l-'-équipe)
+- [Fichier de l'équipe](#-fichier-de-lequipe)
 
 ---
 
