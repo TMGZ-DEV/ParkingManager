@@ -45,25 +45,19 @@ Le projet suit une méthodologie Agile Scrum avec des sprints itératifs pour li
 ---
 
 
+```mermaid
 erDiagram
-    user {
-        INT id PK
-        CHAR(2) state
-        BYTE[] profile_picture
-    }
+        CONTACT }|--|| METHODECARTEPAIEMENT : "Utiliser"
+        METHODECARTEPAIEMENT ||--o{ TRANSACTION : "Sauvegarder"
+        CONTACT o{--|| ABONNEMENT : "Abonner"
+        TYPEABONNEMENT ||--o{ ABONNEMENT : "Comprendre"
+        CONTACT }|--|| VEHICULE : "Posséder"
+        VEHICULE ||--o{ STATIONNEMENT : "Stationner"
+        VOIRIE ||--o{ STATIONNEMENT : "StationnerVoirie"
+        PARKING ||--o{ STATIONNEMENT : "StationnerParking"
+        PARKING ||--o{ PARKINGAREA : "Trouver"
 
-    user_article {
-        INT user_id PK,FK
-        INT article_id PK,FK "Some comment"
-    }
-
-    article {
-        INT article_id PK
-        VARCHAR(255) slug UK
-    }
-
-    user }|--o{ user_article : author
-    user_article }|--|| article : written
+```
 
 
 
