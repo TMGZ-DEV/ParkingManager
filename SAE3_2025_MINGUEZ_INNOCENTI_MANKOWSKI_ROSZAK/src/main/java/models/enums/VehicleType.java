@@ -18,4 +18,5 @@ public enum VehicleType {
 	public String getDesignation() {
 		return this._description;
 	}
+	
 }

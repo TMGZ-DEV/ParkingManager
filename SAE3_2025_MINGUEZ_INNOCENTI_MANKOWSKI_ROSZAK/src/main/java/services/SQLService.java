@@ -29,27 +29,31 @@ import javax.swing.DefaultComboBoxModel;
 
 import models.ColumnMetaData;
 import models.Contact;
+import models.Parking;
 import models.PaymentCard;
+import models.Vehicle;
 import models.dao.ContactDao;
+import models.dao.ParkingDao;
 import models.dao.PaymentCardDao;
+import models.dao.VehicleDao;
 
 public class SQLService {
 	
-	private static final String _serverName = "sae-parking.database.windows.net";
-	private static final String _port = "1433;";
-	private static final String _database = "SAE-Parking;";
-	private static final String _user = "tmzDev;";
-	private static final String _pwd = "n.8LeJygbjaZNBZQhVtr;";
+	private static final String _serverName = "localhost";
+	private static final String _port = "3306";
+	private static final String _database = "sae-parking";
+	private static final String _user = "root";
+	private static final String _pwd = "f4z_dWwr*YCUT4NCkVy!";
 	
 	private Connection _connection = null;
 	
-	private static String _connectionURL = "jdbc:sqlserver://" + _serverName + ":"  + _port +
-			"database=" + _database +
-			"user=" + _user + 
-			"password=" + _pwd + 
-			"encrypt=true;" +
-			"trustServerCertificate=false;"+
-			"loginTimeout=30;";
+	private static String _connectionURL = "jdbc:mysql://" + _serverName + ":"  + _port +
+			"/" + _database +
+			"?user=" + _user + 
+			"&password=" + _pwd + 
+			"&useSSL=false" +
+			"&allowPublicKeyRetrieval=true"+
+			"&allowPublicKeyRetrieval=true";
 	
 	public SQLService() {}
 	
@@ -94,56 +98,16 @@ public class SQLService {
     }
 	
 	
-	public List<Contact> getContacts() throws SQLException{
-		List<Contact> contacts = new ArrayList<>();
-		ResultSet resQuery = null;
 
-		Statement statement = this.getConnectionDB().createStatement();
-
-        String sqlQuery = "SELECT IdContact, FirstName, LastName, Phone, Mail, PasswordHash, Adress, PostalCode, City, Country FROM CONTACT";
-    	
-        resQuery = statement.executeQuery(sqlQuery);
-        	
-        while (resQuery.next()) {
-        	Contact contact = new Contact(resQuery.getInt(1),
-        			resQuery.getString(2),
-        			resQuery.getString(3),
-        			resQuery.getString(4),
-        			resQuery.getString(5),
-        			resQuery.getString(6),
-        			resQuery.getString(7),
-        			resQuery.getString(8),
-        			resQuery.getString(9),
-        			resQuery.getString(10));
-        	contacts.add(contact);
-        }
-        return contacts;
-        
+	
+	public List<Contact> getContacts() throws SQLException {
+		ContactDao dao = new ContactDao();
+		return dao.getContacts(this.getConnectionDB());
 	}
 	
-	public Contact getContactById(String id) throws SQLException {
-		Contact contact = null;
-		Statement statement = this.getConnectionDB().createStatement();
-		String sqlQuery = "SELECT IdContact, FirstName, LastName, Phone, Mail, PasswordHash, Adress, PostalCode, City, Country "
-				+ "FROM dbo.CONTACT WHERE Mail = '" + id + "';"; 
-		
-		ResultSet resQuery = statement.executeQuery(sqlQuery);
-		
-		while (resQuery.next()) {
-			contact = new Contact(resQuery.getInt(1),
-	    			resQuery.getString(2),
-	    			resQuery.getString(3),
-	    			resQuery.getString(4),
-	    			resQuery.getString(5),
-	    			resQuery.getString(6),
-	    			resQuery.getString(7),
-	    			resQuery.getString(8),
-	    			resQuery.getString(9),
-	    			resQuery.getString(10));
-		}
-		
-		
-		return contact;
+	public Contact getContactByMail(String mail) throws SQLException{
+		ContactDao dao = new ContactDao();
+		return dao.getContactByMail(this.getConnectionDB(), mail);
 	}
 	
 	
@@ -176,7 +140,21 @@ public class SQLService {
 	    ContactDao dao = new ContactDao();
 	    dao.updatePasswordByMail(this.getConnectionDB(), mail, newHash);
 	}
+	
+	public List<Vehicle> selectVehiculesByContact(Contact contact) throws SQLException {
+		VehicleDao dao = new VehicleDao();
+		return dao.selectVehiculesByContact(this.getConnectionDB(), contact, contact.getIdContact());
+	}
+	
+	public List<Parking> selectParkings() throws SQLException {
+		ParkingDao dao = new ParkingDao();
+		return dao.selectParkings(this.getConnectionDB());
+	}
 
+	public void deleteVehicle(Vehicle vehicle) throws SQLException {
+		VehicleDao dao = new VehicleDao();
+		dao.deleteVehicle(this.getConnectionDB(), vehicle.getImmat());
+	}
 
 	
 	
@@ -233,10 +211,10 @@ public class SQLService {
     
     private static final Map<String, String> _fkLabelCol = new HashMap<>();
     static {
-    	_fkLabelCol.put("dbo.contact", "Mail");
-    	_fkLabelCol.put("dbo.vehicle", "Immat"); 
-    	_fkLabelCol.put("dbo.parkingarea", "LabelType");
-    	_fkLabelCol.put("dbo.subscriptiontype", "Label");
+    	_fkLabelCol.put("contact", "Mail");
+    	_fkLabelCol.put("vehicule", "Immat"); 
+    	_fkLabelCol.put("zoneparking", "TypeZone");
+    	_fkLabelCol.put("typeabonnement", "Label");
     }
     private static String fkKey(String schema, String table) {
         return (schema + "." + table).toLowerCase();

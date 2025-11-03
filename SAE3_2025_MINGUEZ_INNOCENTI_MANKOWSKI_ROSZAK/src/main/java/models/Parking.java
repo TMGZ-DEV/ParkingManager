@@ -1,6 +1,6 @@
 package models;
 
-import models.enums.Color;
+import java.util.List;
 
 public class Parking {
 
@@ -10,19 +10,16 @@ public class Parking {
 	private String _adress;
 	private String _city;
 	private String _postalCode;
-	private Color _priceArea;
-	private ParkingArea[] _parkingAreas;
+	private List<ParkingArea> _parkingAreas;
 	
-	public Parking(int _idParking, String _label, double _height, 
-			String _adress, String _city, String postalCode,
-			Color priceArea, ParkingArea[] parkingAreas) {
+	public Parking(int _idParking, String _label, String _adress, String _city, String postalCode,
+			double _height, List<ParkingArea> parkingAreas) {
 		this._idParking = _idParking;
 		this._label = _label;
 		this._height = _height;
 		this._adress = _adress;
 		this._city = _city;
 		this._postalCode = postalCode;
-		this._priceArea = priceArea;
 		this._parkingAreas = parkingAreas;
 	}
 
@@ -50,11 +47,7 @@ public class Parking {
 		return this._postalCode;
 	}
 
-	public Color getPriceArea() {
-		return this._priceArea;
-	}
-
-	public ParkingArea[] getParkingAreas() {
+	public List<ParkingArea> getParkingAreas() {
 		return _parkingAreas;
 	}
 	

@@ -2,10 +2,14 @@ package views;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 
 import models.Contact;
 import services.SQLService;
 import views.admin.AdminManager;
+import views.map.MapView;
+import views.park.StationnementParking;
+import views.park.StationnementVoirie;
 import views.profile.Profile;
 
 import javax.swing.JMenuBar;
@@ -19,6 +23,7 @@ import java.sql.SQLException;
 import java.util.Objects;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Font;
 
 public class ParkingManager extends JFrame {
 
@@ -47,13 +52,23 @@ public class ParkingManager extends JFrame {
 		contentPane.add(parkingManager, "ParkingManager");
 		showView("ParkingManager");
 		
+		JTabbedPane tabbedPane = new JTabbedPane();
+
+
+        getContentPane().add(tabbedPane);
+        setVisible(true);
+		
 		JMenuBar menuBar = new JMenuBar();
+		menuBar.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		menuBar.setLayout(new BoxLayout(menuBar, BoxLayout.X_AXIS));
 		setJMenuBar(menuBar);
 		
 		JMenu menuFile = new JMenu("File");
+		menuFile.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+		
 		
 		JMenuItem menuAdmin = new JMenuItem("Admin");
+		menuAdmin.setFont(new Font("Segoe UI", Font.PLAIN, 15));
 		menuAdmin.addActionListener(e -> {
 			try {
 				showView("Admin");
@@ -63,6 +78,7 @@ public class ParkingManager extends JFrame {
 		});
 		
 		JMenuItem menuExit = new JMenuItem("Exit");
+		menuExit.setFont(new Font("Segoe UI", Font.PLAIN, 15));
 		menuExit.addActionListener(e -> System.exit(0));
 		
 		menuBar.add(menuFile);
@@ -73,18 +89,64 @@ public class ParkingManager extends JFrame {
 			menuAdmin.hide();
 		}
 		
+		JMenu menuCarte = new JMenu("Carte");
+		menuCarte.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+		
+		JMenuItem menuOuvrirCarte = new JMenuItem("Ouvrir la Carte");
+		menuOuvrirCarte.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+		menuOuvrirCarte.addActionListener(e -> {
+			try {
+				System.setProperty("http.agent", "ParkingManager/1.0");
+				showView("MapView");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
+			}
+		});
+		
+		JMenu menuPark = new JMenu("Se garer");
+		menuPark.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+		
+		JMenuItem menuParking = new JMenuItem("Stationnement en Parking");
+		menuParking.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+		menuParking.addActionListener(e -> {
+			try {
+				showView("StationnementParking");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
+			}
+		});
+		
+		JMenuItem menuVoirie = new JMenuItem("Sationnement en Voirie");
+		menuVoirie.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+		menuVoirie.addActionListener(e -> {
+			try {
+				showView("StationnementVoirie");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
+			}
+		});
+		
+		menuBar.add(menuCarte);
+		menuCarte.add(menuOuvrirCarte);
+		menuBar.add(menuPark);
+		menuPark.add(menuParking);
+		menuPark.add(menuVoirie);
+		
+		
 		menuBar.add(Box.createHorizontalGlue());
 		
 		ImageIcon accountIconSource = new ImageIcon(Objects.requireNonNull(
 				getClass().getResource("/Icon/accountIcon.png")));
-		Image accIconScaled = accountIconSource.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+		Image accIconScaled = accountIconSource.getImage().getScaledInstance(22, 22, Image.SCALE_SMOOTH);
 		ImageIcon accountIcon = new ImageIcon(accIconScaled);
 		
 		JMenu accountMenu = new JMenu();
+		accountMenu.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         accountMenu.setIcon(accountIcon);
         accountMenu.setToolTipText("Account");
 		
         JMenuItem menuProfile = new JMenuItem("Profile");
+        menuProfile.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         menuProfile.addActionListener(e -> {
         	try {
 				showView("Profile");
@@ -94,11 +156,13 @@ public class ParkingManager extends JFrame {
         });
 
         JMenuItem menuSettings = new JMenuItem("Settings");
+        menuSettings.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         menuSettings.addActionListener(e -> {
         	// Paramètre si nécessaire
         });
 
         JMenuItem menuLogout = new JMenuItem("Log Out");
+        menuLogout.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         menuLogout.addActionListener(e -> {
 			NavigationMenu.initialize(serviceSQL);
 		
@@ -127,9 +191,24 @@ public class ParkingManager extends JFrame {
 		        cardLayout.show(contentPane, "Admin");
 		        break;
 			}
+			case "MapView" : {
+				contentPane.add(new MapView(this), "MapView");
+	            cardLayout.show(contentPane, "MapView");
+	            break;
+			}
 			case "Profile" : {
-	            contentPane.add(new Profile(this, serviceSQL, serviceSQL.getContactById(this.contact.getMail())), "Profile");
+	            contentPane.add(new Profile(this, serviceSQL, serviceSQL.getContactByMail(this.contact.getMail())), "Profile");
 	            cardLayout.show(contentPane, "Profile");
+	            break;
+			}
+			case "StationnementParking" : {
+	            contentPane.add(new StationnementParking(this, serviceSQL, contact), "StationnementParking");
+	            cardLayout.show(contentPane, "StationnementParking");
+	            break;
+			}
+			case "StationnementVoirie" : {
+	            contentPane.add(new StationnementVoirie(this, serviceSQL, contact), "StationnementVoirie");
+	            cardLayout.show(contentPane, "StationnementVoirie");
 	            break;
 			}
 		}

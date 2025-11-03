@@ -20,7 +20,6 @@ public class NavigationMenu {
         frame.setResizable(false);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.getContentPane().add(new RegisterView(serviceSQL));
-        // Dimensions pareil avec RegisterView et LoginView
         frame.setSize(640, 780);
         center(frame);
         frame.setVisible(true);

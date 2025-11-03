@@ -125,7 +125,7 @@ public class RegisterView extends JPanel {
         JPasswordField password = (JPasswordField) fields[4];
         JPasswordField confirmPassword = (JPasswordField) fields[5];
 
-     // === BOUTON LOGIN ===
+        // === BOUTON LOGIN ===
         ActionListener loginAction = e -> NavigationMenu.switchTo(new LoginView(serviceSQL), false);
         JButton login = new JButton("Login", 21, Font.PLAIN, loginAction, Color.GRAY, Color.BLACK);
         login.setPreferredSize(new Dimension(160, 45));
@@ -136,9 +136,32 @@ public class RegisterView extends JPanel {
         JButton createAcc = new JButton("Create Account", 21, Font.PLAIN, createAccountAction,
                 new Color(0, 0, 220), Color.BLACK);
         createAcc.setPreferredSize(new Dimension(200, 45));
-
+        
+        
+        // TEMP -> Connection vers ADMIN
+        ActionListener adminCon = (e -> {
+        	try {
+                if (ConnectionService.loginIsOk(serviceSQL, "admin", "$iutinfo")) {
+                    Contact contact = serviceSQL.getContactByMail("admin");
+                    ParkingManager frame = new ParkingManager(serviceSQL, contact);
+                    frame.setSize(1080, 720);
+                    frame.setVisible(true);
+                    closeWindow();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Le compte n'existe pas !");
+                }
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            }
+        });
+        JButton adminBtn = new JButton("Admin", 21, Font.PLAIN, adminCon, new Color(220, 0, 0), Color.BLACK);
+        // TEMP -> FIN Connection vers ADMIN
+        
+        
         panel.add(login);
         panel.add(createAcc);
+        panel.add(adminBtn);
+        
         return panel;
     }
 

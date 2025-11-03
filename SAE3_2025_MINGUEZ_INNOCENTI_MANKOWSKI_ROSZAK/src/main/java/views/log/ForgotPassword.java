@@ -92,7 +92,7 @@ public class ForgotPassword extends JDialog {
             }
 
             try {
-                Contact contact = serviceSQL.getContactById(mail);
+                Contact contact = serviceSQL.getContactByMail(mail);
                 if (contact == null) {
                     JOptionPane.showMessageDialog(this, "Aucun compte trouvé avec cet email !");
                     return;

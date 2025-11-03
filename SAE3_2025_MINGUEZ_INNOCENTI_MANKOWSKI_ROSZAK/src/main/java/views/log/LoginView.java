@@ -178,7 +178,7 @@ public class LoginView extends JPanel {
 
             try {
                 if (ConnectionService.loginIsOk(serviceSQL, identifiant, pwd)) {
-                    Contact contact = serviceSQL.getContactById(identifiant);
+                    Contact contact = serviceSQL.getContactByMail(identifiant);
                     ParkingManager frame = new ParkingManager(serviceSQL, contact);
                     frame.setSize(1080, 720);
                     frame.setVisible(true);
