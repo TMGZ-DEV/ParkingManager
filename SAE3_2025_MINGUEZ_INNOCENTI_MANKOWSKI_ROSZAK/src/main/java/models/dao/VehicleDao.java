@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,22 +16,24 @@ public class VehicleDao {
 	
 	public List<Vehicle> selectVehiculesByContact(Connection con, Contact contact, int idContact) throws SQLException {
 	    
-		String sqlQuery = "SELECT Immat, Hauteur, TypeLabel, Defaut FROM Vehicule " + 
-	    				  "WHERE IdContact = " + idContact;
+		String sqlQuery = "SELECT Immat, Hauteur, TypeLabel, Defaut FROM Vehicule WHERE IdContact = ?";
 	    List<Vehicle> vehicles = new ArrayList<>();
-		Statement statement = con.createStatement();
-		ResultSet resQuery = statement.executeQuery(sqlQuery);
 		
-		
-		while (resQuery.next()) {			
-        	Vehicle vehicle = new Vehicle(
-        			resQuery.getString(1),
-        			resQuery.getDouble(2),
-        			this.getVTbyName(resQuery.getString(3)),
-        			contact,
-        			resQuery.getInt(4));
-        	vehicles.add(vehicle);
-        }
+		try (PreparedStatement ps = con.prepareStatement(sqlQuery)) {
+			ps.setInt(1, idContact);
+			
+			try (ResultSet resQuery = ps.executeQuery()){
+				while (resQuery.next()) {			
+		        	Vehicle vehicle = new Vehicle(
+		        			resQuery.getString(1),
+		        			resQuery.getDouble(2),
+		        			this.getVTbyName(resQuery.getString(3)),
+		        			contact,
+		        			resQuery.getInt(4));
+		        	vehicles.add(vehicle);
+		        }
+			}
+		}
         return vehicles;
 	}
 	

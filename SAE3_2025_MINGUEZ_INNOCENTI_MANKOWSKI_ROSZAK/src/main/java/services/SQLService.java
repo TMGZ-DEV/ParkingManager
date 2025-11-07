@@ -41,18 +41,15 @@ public class SQLService {
 	
 	private static final String _serverName = "localhost";
 	private static final String _port = "3306";
-	private static final String _database = "sae-parking";
-	private static final String _user = "root";
-	private static final String _pwd = "f4z_dWwr*YCUT4NCkVy!";
+
 	
 	private Connection _connection = null;
 	
 	private static String _connectionURL = "jdbc:mysql://" + _serverName + ":"  + _port +
-			"/" + _database +
-			"?user=" + _user + 
-			"&password=" + _pwd + 
+			"/" + ConfigProperties.get("DB_NAME") +
+			"?user=" + ConfigProperties.get("DB_USER") + 
+			"&password=" + ConfigProperties.get("DB_PWD") + 
 			"&useSSL=false" +
-			"&allowPublicKeyRetrieval=true"+
 			"&allowPublicKeyRetrieval=true";
 	
 	public SQLService() {}

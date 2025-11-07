@@ -29,7 +29,7 @@ public class RegisterView extends JPanel {
         
 
         // === TITRE ===
-        JLabel title = new JLabel("Welcome", 50, Font.BOLD, new Color(0, 0, 220));
+        JLabel title = new JLabel("Gestionnaire de Parking", 39, Font.BOLD, new Color(0, 0, 220));
         title.setHorizontalAlignment(SwingConstants.CENTER);
         add(title, BorderLayout.NORTH);
 
@@ -127,14 +127,14 @@ public class RegisterView extends JPanel {
 
         // === BOUTON LOGIN ===
         ActionListener loginAction = e -> NavigationMenu.switchTo(new LoginView(serviceSQL), false);
-        JButton login = new JButton("Login", 21, Font.PLAIN, loginAction, Color.GRAY, Color.BLACK);
-        login.setPreferredSize(new Dimension(160, 45));
+        JButton login = new JButton("Se Connecter", 21, Font.PLAIN, loginAction, Color.GRAY, Color.WHITE);
+        login.setPreferredSize(new Dimension(180, 45));
 
 
         // === BOUTON CREATE ACCOUNT ===
         ActionListener createAccountAction = buildCreateAccount(serviceSQL, firstName, lastName, phone, mail, password, confirmPassword);
-        JButton createAcc = new JButton("Create Account", 21, Font.PLAIN, createAccountAction,
-                new Color(0, 0, 220), Color.BLACK);
+        JButton createAcc = new JButton("Créer un Compte", 21, Font.PLAIN, createAccountAction,
+                new Color(0, 0, 220), Color.WHITE);
         createAcc.setPreferredSize(new Dimension(200, 45));
         
         

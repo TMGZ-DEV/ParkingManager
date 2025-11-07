@@ -1,6 +1,7 @@
 package models.dao;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -16,7 +17,7 @@ public class ParkingDao {
 	
 	public List<Parking> selectParkings(Connection con) throws SQLException{
 		
-		String sqlQuery = "SELECT IdLieu, Label, Adresse, Ville, CodePostal, Hauteur FROM Lieu WHERE TypeStationnement = 1";
+		String sqlQuery = "SELECT IdLieu, Label, Adresse, Ville, CodePostal, Hauteur, Longitude, Latitude FROM Lieu WHERE TypeStationnement = 1";
 		List<Parking> parkings = new ArrayList<>();
 		Statement statement = con.createStatement();
 		ResultSet resQuery = statement.executeQuery(sqlQuery);
@@ -32,7 +33,9 @@ public class ParkingDao {
 					resQuery.getString(4),
 					resQuery.getString(5),
 					resQuery.getDouble(6),
-					zonesParking);
+					zonesParking,
+					resQuery.getDouble(7),
+					resQuery.getDouble(8));
 			parkings.add(parking);
 		}
 		return parkings;
@@ -40,20 +43,26 @@ public class ParkingDao {
 	
 	public List<ParkingArea> getZonesParking(Connection con, int idParking) throws SQLException{
 		
-		String sqlQuery = "SELECT IdZoneParking, TypeZone, NbPlace FROM ZoneParking WHERE IdLieu = " + idParking;
-		Statement statement = con.createStatement();
-		ResultSet resQuery = statement.executeQuery(sqlQuery);
+		String sqlQuery = "SELECT IdZoneParking, TypeZone, NbPlace FROM ZoneParking WHERE IdLieu = ?";
 		
 		List<ParkingArea> zonesParking = new ArrayList<>();
 		
-		while (resQuery.next()) {
-			ParkingArea zoneP = new ParkingArea(
-					resQuery.getInt(1),
-					this.getVTbyName(resQuery.getString(2)),
-					resQuery.getInt(3),
-					idParking);
-			zonesParking.add(zoneP);
+		try (PreparedStatement ps = con.prepareStatement(sqlQuery)) {
+			ps.setInt(1, idParking);
+			
+			try (ResultSet resQuery = ps.executeQuery()){
+				while (resQuery.next()) {
+					ParkingArea zoneP = new ParkingArea(
+							resQuery.getInt(1),
+							this.getVTbyName(resQuery.getString(2)),
+							resQuery.getInt(3),
+							idParking);
+					zonesParking.add(zoneP);
+				}
+			}
+			
 		}
+		
 		return zonesParking;
 		
 	}

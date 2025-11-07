@@ -26,7 +26,7 @@ public class LoginView extends JPanel {
         setBackground(Color.WHITE);
 
         // === TITRE ===
-        JLabel title = new JLabel("Login", 50, Font.BOLD, new Color(0, 0, 220));
+        JLabel title = new JLabel("Se Connecter", 50, Font.BOLD, new Color(0, 0, 220));
         title.setHorizontalAlignment(SwingConstants.CENTER);
         add(title, BorderLayout.NORTH);
 
@@ -143,13 +143,13 @@ public class LoginView extends JPanel {
 
         // === BOUTON LOGIN ===
         ActionListener loginAction = buildLoginConnection(serviceSQL, mail, pwd, errorMail, errorPwd);
-        JButton login = new JButton("Login", 21, Font.PLAIN, loginAction, Color.GRAY, Color.BLACK);
-        login.setPreferredSize(new Dimension(160, 45)); 
+        JButton login = new JButton("Se Connecter", 21, Font.PLAIN, loginAction, Color.GRAY, Color.WHITE);
+        login.setPreferredSize(new Dimension(180, 45)); 
 
      // === BOUTON CREATE ACCOUNT ===
         ActionListener createAccAction = e -> NavigationMenu.switchTo(new RegisterView(serviceSQL), false);
-        JButton createAcc = new JButton("Create Account", 21, Font.PLAIN, createAccAction,
-                new Color(0, 0, 220), Color.BLACK);
+        JButton createAcc = new JButton("Créer un Compte", 21, Font.PLAIN, createAccAction,
+                new Color(0, 0, 220), Color.WHITE);
         createAcc.setPreferredSize(new Dimension(200, 45));
 
         panel.add(login);

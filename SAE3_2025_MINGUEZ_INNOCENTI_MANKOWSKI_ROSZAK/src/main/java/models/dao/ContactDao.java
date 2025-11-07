@@ -57,26 +57,29 @@ public class ContactDao {
 	
 	public Contact getContactByMail(Connection con, String mail) throws SQLException {
 		Contact contact = null;
-		String sqlQuery = "SELECT IdContact, Prénom, Nom, Téléphone, Mail, MDPHash, Adresse, CodePostal, Ville, Pays "
-				+ "FROM CONTACT WHERE Mail = '" + mail + "';"; 
+		String sqlQuery = "SELECT IdContact, Prénom, Nom, Téléphone, Mail, MDPHash, Adresse, CodePostal, Ville, Pays FROM CONTACT WHERE Mail = ?;"; 
 		
-		Statement statement = con.createStatement();
-		ResultSet resQuery = statement.executeQuery(sqlQuery);
 		
-		while (resQuery.next()) {
-			contact = new Contact(resQuery.getInt(1),
-	    			resQuery.getString(2),
-	    			resQuery.getString(3),
-	    			resQuery.getString(4),
-	    			resQuery.getString(5),
-	    			resQuery.getString(6),
-	    			resQuery.getString(7),
-	    			resQuery.getString(8),
-	    			resQuery.getString(9),
-	    			resQuery.getString(10));
+		try (PreparedStatement ps = con.prepareStatement(sqlQuery)) {
+			ps.setString(1, mail);
+			
+			try (ResultSet resQuery = ps.executeQuery()){
+				while (resQuery.next()) {
+					contact = new Contact(resQuery.getInt(1),
+			    			resQuery.getString(2),
+			    			resQuery.getString(3),
+			    			resQuery.getString(4),
+			    			resQuery.getString(5),
+			    			resQuery.getString(6),
+			    			resQuery.getString(7),
+			    			resQuery.getString(8),
+			    			resQuery.getString(9),
+			    			resQuery.getString(10));
+				}
+			}
+			
 		}
-		
-		
+			
 		return contact;
 	}
 	

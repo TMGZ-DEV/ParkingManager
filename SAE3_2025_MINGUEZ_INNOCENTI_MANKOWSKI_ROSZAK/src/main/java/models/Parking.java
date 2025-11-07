@@ -11,9 +11,11 @@ public class Parking {
 	private String _city;
 	private String _postalCode;
 	private List<ParkingArea> _parkingAreas;
+	private double _longitude;
+	private double _latitude;
 	
 	public Parking(int _idParking, String _label, String _adress, String _city, String postalCode,
-			double _height, List<ParkingArea> parkingAreas) {
+			double _height, List<ParkingArea> parkingAreas, double longitude, double latitude) {
 		this._idParking = _idParking;
 		this._label = _label;
 		this._height = _height;
@@ -21,6 +23,8 @@ public class Parking {
 		this._city = _city;
 		this._postalCode = postalCode;
 		this._parkingAreas = parkingAreas;
+		this._longitude = longitude;
+		this._latitude = latitude;
 	}
 
 	public int getIdParking() {
@@ -51,5 +55,12 @@ public class Parking {
 		return _parkingAreas;
 	}
 	
+	public double getLongitude() {
+		return this._longitude;
+	}
+	
+	public double getLatitude() {
+		return this._latitude;
+	}
 
 }

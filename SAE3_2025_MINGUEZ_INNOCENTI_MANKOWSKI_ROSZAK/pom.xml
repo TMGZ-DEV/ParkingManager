@@ -9,6 +9,8 @@
   <version>0.0.1-SNAPSHOT</version>
   
   <properties>
+  <configuration-addModules46>javafx.controls,javafx.web, javafx-swing</configuration-addModules46>
+    <configuration-addModules>javafx.controls,javafx.web</configuration-addModules>
   	<jbcrypt.version>0.4</jbcrypt.version>
   </properties>
   
@@ -17,12 +19,6 @@
 		<groupId>org.mindrot</groupId>
 		<artifactId>jbcrypt</artifactId>
 		<version>${jbcrypt.version}</version>
-	</dependency>
-	
-	<dependency>
-  		<groupId>org.jxmapviewer</groupId>
-  		<artifactId>jxmapviewer2</artifactId>
-  		<version>2.6</version>
 	</dependency>
 	
 	<dependency>
@@ -37,6 +33,7 @@
   		<version>21.11.0.0</version>
 	</dependency>
 	
+	
   </dependencies>
-  
+ 
 </project>
