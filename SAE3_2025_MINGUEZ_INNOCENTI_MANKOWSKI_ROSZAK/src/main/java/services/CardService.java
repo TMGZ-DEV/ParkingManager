@@ -1,5 +1,7 @@
 package services;
 
+import java.time.YearMonth;
+
 public class CardService {
 
 	private CardService() {}
@@ -55,4 +57,11 @@ public class CardService {
 	public static String maskLast4(String last4) {
 		return "**** " + (last4 == null ? "" : last4);
 	}
+	
+    public static void ensureNotExpired(int month, int year) {
+        YearMonth exp = YearMonth.of(year, month);
+        if (exp.isBefore(YearMonth.now())) {
+        	throw new IllegalArgumentException("Card is expired.");
+        }
+    }
 }

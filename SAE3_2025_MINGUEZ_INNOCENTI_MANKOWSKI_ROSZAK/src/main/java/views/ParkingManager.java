@@ -2,10 +2,14 @@ package views;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 
 import models.Contact;
 import services.SQLService;
 import views.admin.AdminManager;
+import views.map.MapView;
+import views.park.StationnementParking;
+import views.park.StationnementVoirie;
 import views.profile.Profile;
 
 import javax.swing.JMenuBar;
@@ -17,7 +21,9 @@ import javax.swing.ImageIcon;
 import java.awt.Image;
 import java.sql.SQLException;
 import java.util.Objects;
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Font;
 
 public class ParkingManager extends JFrame {
 
@@ -27,14 +33,16 @@ public class ParkingManager extends JFrame {
 	private CardLayout cardLayout;
 	private SQLService serviceSQL;
 	private Contact contact;
-
-
-
+	
+	private MapView mapView;
+	
+	
 	@SuppressWarnings("deprecation")
-	public ParkingManager(SQLService serviceSQL, Contact contact) {
+	public ParkingManager(SQLService serviceSQL, Contact contact) throws SQLException {
 		this.serviceSQL = serviceSQL;
 		this.contact = contact;
 		
+		setTitle("Gestionnaire de Parking");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
 		
@@ -42,14 +50,27 @@ public class ParkingManager extends JFrame {
 		contentPane = new JPanel(cardLayout);
 		setContentPane(contentPane);
 		
+		JPanel parkingManager = new JPanel(new BorderLayout());
+		contentPane.add(parkingManager, "ParkingManager");
+		showView("ParkingManager");
+		
+		JTabbedPane tabbedPane = new JTabbedPane();
+
+
+        getContentPane().add(tabbedPane);
+        setVisible(true);
 		
 		JMenuBar menuBar = new JMenuBar();
+		menuBar.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		menuBar.setLayout(new BoxLayout(menuBar, BoxLayout.X_AXIS));
 		setJMenuBar(menuBar);
 		
-		JMenu menuFile = new JMenu("File");
+		JMenu menuFile = new JMenu("Fichier");
+		menuFile.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+		
 		
 		JMenuItem menuAdmin = new JMenuItem("Admin");
+		menuAdmin.setFont(new Font("Segoe UI", Font.PLAIN, 15));
 		menuAdmin.addActionListener(e -> {
 			try {
 				showView("Admin");
@@ -58,7 +79,8 @@ public class ParkingManager extends JFrame {
 			}
 		});
 		
-		JMenuItem menuExit = new JMenuItem("Exit");
+		JMenuItem menuExit = new JMenuItem("Quitter");
+		menuExit.setFont(new Font("Segoe UI", Font.PLAIN, 15));
 		menuExit.addActionListener(e -> System.exit(0));
 		
 		menuBar.add(menuFile);
@@ -69,18 +91,63 @@ public class ParkingManager extends JFrame {
 			menuAdmin.hide();
 		}
 		
+		JMenu menuCarte = new JMenu("Carte");
+		menuCarte.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+		
+		JMenuItem menuOuvrirCarte = new JMenuItem("Ouvrir la Carte");
+		menuOuvrirCarte.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+		menuOuvrirCarte.addActionListener(e -> {
+			try {
+				showView("MapView");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
+			}
+		});
+		
+		JMenu menuPark = new JMenu("Se garer");
+		menuPark.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+		
+		JMenuItem menuParking = new JMenuItem("Stationnement en Parking");
+		menuParking.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+		menuParking.addActionListener(e -> {
+			try {
+				showView("StationnementParking");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
+			}
+		});
+		
+		JMenuItem menuVoirie = new JMenuItem("Sationnement en Voirie");
+		menuVoirie.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+		menuVoirie.addActionListener(e -> {
+			try {
+				showView("StationnementVoirie");
+			} catch (SQLException e1) {
+				e1.printStackTrace();
+			}
+		});
+		
+		menuBar.add(menuCarte);
+		menuCarte.add(menuOuvrirCarte);
+		menuBar.add(menuPark);
+		menuPark.add(menuParking);
+		menuPark.add(menuVoirie);
+		
+		
 		menuBar.add(Box.createHorizontalGlue());
 		
 		ImageIcon accountIconSource = new ImageIcon(Objects.requireNonNull(
 				getClass().getResource("/Icon/accountIcon.png")));
-		Image accIconScaled = accountIconSource.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+		Image accIconScaled = accountIconSource.getImage().getScaledInstance(22, 22, Image.SCALE_SMOOTH);
 		ImageIcon accountIcon = new ImageIcon(accIconScaled);
 		
 		JMenu accountMenu = new JMenu();
+		accountMenu.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         accountMenu.setIcon(accountIcon);
         accountMenu.setToolTipText("Account");
 		
-        JMenuItem menuProfile = new JMenuItem("Profile");
+        JMenuItem menuProfile = new JMenuItem("Profil");
+        menuProfile.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         menuProfile.addActionListener(e -> {
         	try {
 				showView("Profile");
@@ -89,12 +156,14 @@ public class ParkingManager extends JFrame {
 			}
         });
 
-        JMenuItem menuSettings = new JMenuItem("Settings");
+        JMenuItem menuSettings = new JMenuItem("Paramètres");
+        menuSettings.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         menuSettings.addActionListener(e -> {
         	// Paramètre si nécessaire
         });
 
-        JMenuItem menuLogout = new JMenuItem("Log Out");
+        JMenuItem menuLogout = new JMenuItem("Se déconnecter");
+        menuLogout.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         menuLogout.addActionListener(e -> {
 			NavigationMenu.initialize(serviceSQL);
 		
@@ -111,23 +180,39 @@ public class ParkingManager extends JFrame {
 		
 	}
 	
-	private void showView(String viewName) throws SQLException {
+	public void showView(String viewName) throws SQLException {
 		
 		switch(viewName) {
-			case "Admin" : {
-				contentPane.removeAll();                                 
+			case "ParkingManager" : {
+				cardLayout.show(contentPane, "ParkingManager");
+                break;
+			}
+			case "Admin" : {                               
 		        contentPane.add(new AdminManager(serviceSQL), "Admin"); 
-		        contentPane.revalidate();                               
-		        contentPane.repaint();
 		        cardLayout.show(contentPane, "Admin");
 		        break;
 			}
+			case "MapView" : {
+				if (this.mapView == null) {
+					this.mapView = new MapView(this, this.serviceSQL);
+					contentPane.add(this.mapView, "MapView");
+				}
+	            cardLayout.show(contentPane, "MapView");
+	            break;
+			}
 			case "Profile" : {
-	            contentPane.removeAll();
-	            contentPane.add(new Profile(serviceSQL, serviceSQL.getContactById(this.contact.getMail())), "Profile");
-	            contentPane.revalidate();
-	            contentPane.repaint();
+	            contentPane.add(new Profile(this, serviceSQL, serviceSQL.getContactByMail(this.contact.getMail())), "Profile");
 	            cardLayout.show(contentPane, "Profile");
+	            break;
+			}
+			case "StationnementParking" : {
+	            contentPane.add(new StationnementParking(this, serviceSQL, contact), "StationnementParking");
+	            cardLayout.show(contentPane, "StationnementParking");
+	            break;
+			}
+			case "StationnementVoirie" : {
+	            contentPane.add(new StationnementVoirie(this, serviceSQL, contact), "StationnementVoirie");
+	            cardLayout.show(contentPane, "StationnementVoirie");
 	            break;
 			}
 		}

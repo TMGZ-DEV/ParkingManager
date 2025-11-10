@@ -29,7 +29,7 @@ public class RegisterView extends JPanel {
         
 
         // === TITRE ===
-        JLabel title = new JLabel("Welcome", 50, Font.BOLD, new Color(0, 0, 220));
+        JLabel title = new JLabel("Gestionnaire de Parking", 39, Font.BOLD, new Color(0, 0, 220));
         title.setHorizontalAlignment(SwingConstants.CENTER);
         add(title, BorderLayout.NORTH);
 
@@ -53,7 +53,7 @@ public class RegisterView extends JPanel {
         formPanel.setBackground(Color.WHITE);
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(4, 8, 4, 8); // petits espaces verticaux
+        gbc.insets = new Insets(4, 8, 4, 8);
         gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.gridx = 0;
@@ -78,9 +78,8 @@ public class RegisterView extends JPanel {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
 
-        // effet carte avec ombre légère
         card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 1, 5, 5, new Color(230, 230, 230)), // ombre douce
+                BorderFactory.createMatteBorder(1, 1, 5, 5, new Color(230, 230, 230)),
                 BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(new Color(200, 200, 200), 2, true),
                         BorderFactory.createEmptyBorder(10, 40, 20, 40)
@@ -117,8 +116,7 @@ public class RegisterView extends JPanel {
     private JPanel buildButtonPanel(SQLService serviceSQL, JPanel card) {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 15));
         panel.setBackground(Color.WHITE);
-
-        // Récupération des champs stockés dans la carte
+        
         JComponent[] fields = (JComponent[]) card.getClientProperty("fields");
         JTextField firstName = (JTextField) fields[0];
         JTextField lastName = (JTextField) fields[1];
@@ -127,20 +125,43 @@ public class RegisterView extends JPanel {
         JPasswordField password = (JPasswordField) fields[4];
         JPasswordField confirmPassword = (JPasswordField) fields[5];
 
-     // === BOUTON LOGIN ===
+        // === BOUTON LOGIN ===
         ActionListener loginAction = e -> NavigationMenu.switchTo(new LoginView(serviceSQL), false);
-        JButton login = new JButton("Login", 21, Font.PLAIN, loginAction, Color.GRAY, Color.BLACK);
-        login.setPreferredSize(new Dimension(160, 45));
+        JButton login = new JButton("Se Connecter", 21, Font.PLAIN, loginAction, Color.GRAY, Color.WHITE);
+        login.setPreferredSize(new Dimension(180, 45));
 
 
         // === BOUTON CREATE ACCOUNT ===
         ActionListener createAccountAction = buildCreateAccount(serviceSQL, firstName, lastName, phone, mail, password, confirmPassword);
-        JButton createAcc = new JButton("Create Account", 21, Font.PLAIN, createAccountAction,
-                new Color(0, 0, 220), Color.BLACK);
+        JButton createAcc = new JButton("Créer un Compte", 21, Font.PLAIN, createAccountAction,
+                new Color(0, 0, 220), Color.WHITE);
         createAcc.setPreferredSize(new Dimension(200, 45));
-
+        
+        
+        // TEMP -> Connection vers ADMIN
+        ActionListener adminCon = (e -> {
+        	try {
+                if (ConnectionService.loginIsOk(serviceSQL, "admin", "$iutinfo")) {
+                    Contact contact = serviceSQL.getContactByMail("admin");
+                    ParkingManager frame = new ParkingManager(serviceSQL, contact);
+                    frame.setSize(1080, 720);
+                    frame.setVisible(true);
+                    closeWindow();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Le compte n'existe pas !");
+                }
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            }
+        });
+        JButton adminBtn = new JButton("Admin", 21, Font.PLAIN, adminCon, new Color(220, 0, 0), Color.BLACK);
+        // TEMP -> FIN Connection vers ADMIN
+        
+        
         panel.add(login);
         panel.add(createAcc);
+        panel.add(adminBtn);
+        
         return panel;
     }
 

@@ -22,11 +22,11 @@ public class LoginView extends JPanel {
 
     	setPreferredSize(new Dimension(660, 580));
         setLayout(new BorderLayout(0, 20));
-        setBorder(BorderFactory.createEmptyBorder(30, 90, 30, 90)); // mms marges que RegisterView
+        setBorder(BorderFactory.createEmptyBorder(30, 90, 30, 90));
         setBackground(Color.WHITE);
 
         // === TITRE ===
-        JLabel title = new JLabel("Login", 50, Font.BOLD, new Color(0, 0, 220)); // mm taille que RegisterView
+        JLabel title = new JLabel("Se Connecter", 50, Font.BOLD, new Color(0, 0, 220));
         title.setHorizontalAlignment(SwingConstants.CENTER);
         add(title, BorderLayout.NORTH);
 
@@ -34,7 +34,7 @@ public class LoginView extends JPanel {
         JPanel card = buildFormCard(serviceSQL);
         add(card, BorderLayout.CENTER);
 
-        // === BOUTONS (en dessous du cadre) ===
+        // === BOUTONS ===
         JPanel buttonPanel = buildButtonPanel(serviceSQL, card);
         add(buttonPanel, BorderLayout.SOUTH);
     }
@@ -47,7 +47,7 @@ public class LoginView extends JPanel {
         formPanel.setBackground(Color.WHITE);
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(4, 8, 4, 8); // mêmes espacements que RegisterView
+        gbc.insets = new Insets(4, 8, 4, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.gridx = 0;
         gbc.gridy = 0;
@@ -70,6 +70,7 @@ public class LoginView extends JPanel {
         gbc.gridy++;
         formPanel.add(errorPwd, gbc);
         gbc.gridy++;
+        
      // === LIEN MOT DE PASSE OUBLIÉ ===
         JLabel forgotPwdLink = new JLabel("Mot de passe oublié ?", 16, Font.PLAIN, new Color(0, 0, 200));
         forgotPwdLink.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -77,12 +78,12 @@ public class LoginView extends JPanel {
         forgotPwdLink.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseEntered(java.awt.event.MouseEvent e) {
-                forgotPwdLink.setForeground(new Color(255, 0, 0)); // rouge au survol
+                forgotPwdLink.setForeground(new Color(255, 0, 0));
             }
 
             @Override
             public void mouseExited(java.awt.event.MouseEvent e) {
-                forgotPwdLink.setForeground(new Color(0, 0, 200)); // redevient bleu
+                forgotPwdLink.setForeground(new Color(0, 0, 200));
             }
 
             @Override
@@ -95,9 +96,6 @@ public class LoginView extends JPanel {
         gbc.gridy++;
 
 
-
-
-        // cadre avec ombre
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
 
@@ -125,7 +123,7 @@ public class LoginView extends JPanel {
         panel.add(label, gbc);
         gbc.gridy++;
 
-        field.setPreferredSize(new Dimension(300, 32)); // mm dimensions que RegisterView
+        field.setPreferredSize(new Dimension(300, 32));
         panel.add(field, gbc);
         gbc.gridy++;
     }
@@ -134,7 +132,7 @@ public class LoginView extends JPanel {
     // === BOUTONS EN DESSOUS DU CADRE ===
     // ==============================================================
     private JPanel buildButtonPanel(SQLService serviceSQL, JPanel card) {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 15)); // mm espacements
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 15));
         panel.setBackground(Color.WHITE);
 
         JComponent[] fields = (JComponent[]) card.getClientProperty("fields");
@@ -145,13 +143,13 @@ public class LoginView extends JPanel {
 
         // === BOUTON LOGIN ===
         ActionListener loginAction = buildLoginConnection(serviceSQL, mail, pwd, errorMail, errorPwd);
-        JButton login = new JButton("Login", 21, Font.PLAIN, loginAction, Color.GRAY, Color.BLACK);
-        login.setPreferredSize(new Dimension(160, 45)); // mm que  RegisterView
+        JButton login = new JButton("Se Connecter", 21, Font.PLAIN, loginAction, Color.GRAY, Color.WHITE);
+        login.setPreferredSize(new Dimension(180, 45)); 
 
      // === BOUTON CREATE ACCOUNT ===
         ActionListener createAccAction = e -> NavigationMenu.switchTo(new RegisterView(serviceSQL), false);
-        JButton createAcc = new JButton("Create Account", 21, Font.PLAIN, createAccAction,
-                new Color(0, 0, 220), Color.BLACK);
+        JButton createAcc = new JButton("Créer un Compte", 21, Font.PLAIN, createAccAction,
+                new Color(0, 0, 220), Color.WHITE);
         createAcc.setPreferredSize(new Dimension(200, 45));
 
         panel.add(login);
@@ -180,7 +178,7 @@ public class LoginView extends JPanel {
 
             try {
                 if (ConnectionService.loginIsOk(serviceSQL, identifiant, pwd)) {
-                    Contact contact = serviceSQL.getContactById(identifiant);
+                    Contact contact = serviceSQL.getContactByMail(identifiant);
                     ParkingManager frame = new ParkingManager(serviceSQL, contact);
                     frame.setSize(1080, 720);
                     frame.setVisible(true);
