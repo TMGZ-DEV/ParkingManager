@@ -88,7 +88,7 @@ public class PaymentMethodAddDialog extends JDialog {
 
             
             
-            this.serviceSQL.addPaymentCard(contact.getIdContact(), new PaymentCard(brand, last4, mm, yy, holder, token, "ACTIVE"));
+            this.serviceSQL.insertPaymentCard(contact.getIdContact(), new PaymentCard(brand, last4, mm, yy, holder, token, "ACTIVE", this.contact));
 
             saved = true;
             dispose();
