@@ -4,8 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
-import java.sql.Date;
-import java.sql.DriverManager;
+import java.util.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -27,14 +26,22 @@ import java.util.Map;
 
 import javax.swing.DefaultComboBoxModel;
 
+import com.mysql.cj.jdbc.MysqlDataSource;
+
 import models.ColumnMetaData;
 import models.Contact;
-import models.Parking;
+import models.Location;
+import models.Park;
+import models.ParkingArea;
 import models.PaymentCard;
+import models.Transaction;
 import models.Vehicle;
 import models.dao.ContactDao;
-import models.dao.ParkingDao;
+import models.dao.LocationDao;
+import models.dao.ParkDao;
+import models.dao.ParkingAreaDao;
 import models.dao.PaymentCardDao;
+import models.dao.TransactionDao;
 import models.dao.VehicleDao;
 
 public class SQLService {
@@ -45,23 +52,21 @@ public class SQLService {
 	
 	private Connection _connection = null;
 	
-	private static String _connectionURL = "jdbc:mysql://" + _serverName + ":"  + _port +
-			"/" + ConfigProperties.get("DB_NAME") +
-			"?user=" + ConfigProperties.get("DB_USER") + 
-			"&password=" + ConfigProperties.get("DB_PWD") + 
-			"&useSSL=false" +
-			"&allowPublicKeyRetrieval=true";
-	
 	public SQLService() {}
-	
-	public static String getStringConnection() {
-		return _connectionURL;
-	}
 	
 	public void connect() {
         closeQuietly();
         try {
-            this._connection = DriverManager.getConnection(getStringConnection());
+        	MysqlDataSource db = new MysqlDataSource();
+            db.setServerName(SQLService._serverName);
+            db.setPortNumber(Integer.parseInt(SQLService._port));
+            db.setDatabaseName(ConfigProperties.get("DB_NAME"));
+            db.setUser(ConfigProperties.get("DB_USER"));
+            db.setPassword(ConfigProperties.get("DB_PWD"));
+            db.setAllowPublicKeyRetrieval(true);
+            db.setUseSSL(false);
+        	
+            this._connection = db.getConnection();
         } catch (SQLException e) {
             throw new RuntimeException("Failed to open SQL connection", e);
         }
@@ -95,16 +100,21 @@ public class SQLService {
     }
 	
 	
-
+    // CONTACT 
 	
-	public List<Contact> getContacts() throws SQLException {
+	public List<Contact> selectContacts() throws SQLException {
 		ContactDao dao = new ContactDao();
-		return dao.getContacts(this.getConnectionDB());
+		return dao.selectContacts(this.getConnectionDB());
 	}
 	
-	public Contact getContactByMail(String mail) throws SQLException{
+	public Contact selectContactByMail(String mail) throws SQLException{
 		ContactDao dao = new ContactDao();
-		return dao.getContactByMail(this.getConnectionDB(), mail);
+		return dao.selectContactByMail(this.getConnectionDB(), mail);
+	}
+	
+	public Contact selectContactById(int idContact) throws SQLException {
+		ContactDao dao = new ContactDao();
+		return dao.selectContactById(this.getConnectionDB(), idContact);
 	}
 	
 	
@@ -118,7 +128,24 @@ public class SQLService {
 		dao.updateContact(this.getConnectionDB(), contact);
 	}
 	
-	public void addPaymentCard(int idContact, PaymentCard card) throws SQLException {
+	public void updatePasswordHashByMail(String mail, String newHash) throws SQLException {
+	    ContactDao dao = new ContactDao();
+	    dao.updatePasswordByMail(this.getConnectionDB(), mail, newHash);
+	}
+	
+	// PAYMENT CARD
+	
+	public List<PaymentCard> selectPaymentCardsByContactId(int idContact) throws SQLException {
+		PaymentCardDao dao = new PaymentCardDao();
+		return dao.selectPaymentCardsByContactId(this.getConnectionDB(), this,idContact);
+	}
+	
+	public PaymentCard selectPaymentCardById(int idPaymentCard) throws SQLException{
+		PaymentCardDao dao = new PaymentCardDao();
+		return dao.selectPaymentCardById(this.getConnectionDB(), this, idPaymentCard);
+	}
+	
+	public void insertPaymentCard(int idContact, PaymentCard card) throws SQLException {
 		PaymentCardDao dao = new PaymentCardDao();
 		dao.createPaymentCard(this.getConnectionDB(), card, idContact);
 	}
@@ -133,27 +160,70 @@ public class SQLService {
         dao.deletePaymentCard(this.getConnectionDB(), idPaymentMethod);
     }
     
-	public void updatePasswordHashByMail(String mail, String newHash) throws SQLException {
-	    ContactDao dao = new ContactDao();
-	    dao.updatePasswordByMail(this.getConnectionDB(), mail, newHash);
-	}
 	
-	public List<Vehicle> selectVehiculesByContact(Contact contact) throws SQLException {
+    // VEHICLE
+    
+	public List<Vehicle> selectVehiclesByContact(Contact contact) throws SQLException {
 		VehicleDao dao = new VehicleDao();
 		return dao.selectVehiculesByContact(this.getConnectionDB(), contact, contact.getIdContact());
 	}
 	
-	public List<Parking> selectParkings() throws SQLException {
-		ParkingDao dao = new ParkingDao();
-		return dao.selectParkings(this.getConnectionDB());
-	}
+	public Vehicle selectVehicleByImmat(String immat, Contact contact) throws SQLException {
+		VehicleDao dao = new VehicleDao();
+		return dao.selectVehicleByImmat(this.getConnectionDB(), immat, contact);
+	}	
 
 	public void deleteVehicle(Vehicle vehicle) throws SQLException {
 		VehicleDao dao = new VehicleDao();
 		dao.deleteVehicle(this.getConnectionDB(), vehicle.getImmat());
 	}
-
 	
+	// LOCATION
+	
+	public int insertStationnementLocation(String immat, Date arrivee, int dureeEstimee, int typeLocation, int idLieu) throws SQLException {
+		ParkDao dao = new ParkDao();
+		 return dao.insertStationnementLocation(this.getConnectionDB(), immat, arrivee, dureeEstimee, typeLocation, idLieu);
+	}
+	
+	public Location selectLocationByName(String name) throws SQLException {
+		LocationDao dao = new LocationDao();
+		return dao.selectLocationByName(this.getConnectionDB(), this, name);
+	}
+	
+	public Location selectLocationById(int idLocation) throws SQLException {
+		LocationDao dao = new LocationDao();
+		return dao.selectLocationById(this.getConnectionDB(), this, idLocation);
+	}
+	
+	public List<Location> selectParkings() throws SQLException {
+		LocationDao dao = new LocationDao();
+		return dao.selectParkings(this.getConnectionDB(), this);
+	}
+	
+	// PARK
+	
+	public Park selectParkEnCours(Contact contact) throws SQLException {
+		ParkDao dao = new ParkDao();
+		return dao.selectParkEnCours(this.getConnectionDB(), this, contact);
+	}
+	
+	public void updateStationnementEnCours(int idStationnement, Date depart, String statut) throws SQLException {
+		ParkDao dao = new ParkDao();
+		dao.updateStationnementEnCours(this.getConnectionDB(), idStationnement, depart, statut);
+	}
+	
+	// PARKING AREA
+	
+	public List<ParkingArea> selectParkingAreas(int idParking) throws SQLException {
+		ParkingAreaDao dao = new ParkingAreaDao();
+		return dao.selectParkingAreas(this.getConnectionDB(), idParking);
+	}
+
+	// TRANSACTION
+	public void insertTransaction(Transaction transaction) throws SQLException {
+		TransactionDao dao = new TransactionDao();
+		dao.insertTransaction(this.getConnectionDB(), transaction);
+	}
 	
 	// -------------------------------------------------------//
 	// 						  ADMIN							  //
@@ -493,9 +563,9 @@ public class SQLService {
                 break;
             }
             case Types.DATE: {
-                if (v instanceof Date) { ps.setDate(idx, (Date) v); break; }
-                if (v instanceof Date) { ps.setDate(idx, new Date(((Date)v).getTime())); break; }
-                if (v instanceof LocalDate) { ps.setDate(idx, Date.valueOf((LocalDate)v)); break; }
+                if (v instanceof Date) { ps.setDate(idx, (java.sql.Date) v); break; }
+                if (v instanceof Date) { ps.setDate(idx, (java.sql.Date) v); break; }
+                if (v instanceof LocalDate) { ps.setDate(idx, (java.sql.Date) v); break; }
                 ps.setDate(idx, toSqlDate(v.toString()));
                 break;
             }
@@ -538,7 +608,7 @@ public class SQLService {
     	String in = s.trim();
     	for (String p : DATE_PATTERNS) {
     		try { 
-    			return new Date(new SimpleDateFormat(p).parse(in).getTime()); 
+    			return (java.sql.Date) new Date(new SimpleDateFormat(p).parse(in).getTime()); 
     		} catch (ParseException ignored) {}
     	}
     	throw new IllegalArgumentException("Date invalide: " + s + " (formats acceptés: yyyy-MM-dd, dd/MM/yyyy)");

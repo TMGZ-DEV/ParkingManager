@@ -142,7 +142,7 @@ public class RegisterView extends JPanel {
         ActionListener adminCon = (e -> {
         	try {
                 if (ConnectionService.loginIsOk(serviceSQL, "admin", "$iutinfo")) {
-                    Contact contact = serviceSQL.getContactByMail("admin");
+                    Contact contact = serviceSQL.selectContactByMail("admin");
                     ParkingManager frame = new ParkingManager(serviceSQL, contact);
                     frame.setSize(1080, 720);
                     frame.setVisible(true);

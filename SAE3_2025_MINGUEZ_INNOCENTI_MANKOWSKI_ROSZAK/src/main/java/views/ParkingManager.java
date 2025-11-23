@@ -5,9 +5,11 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
 import models.Contact;
+import models.Park;
 import services.SQLService;
 import views.admin.AdminManager;
 import views.map.MapView;
+import views.park.StationnementEnCours;
 import views.park.StationnementParking;
 import views.park.StationnementVoirie;
 import views.profile.Profile;
@@ -19,10 +21,13 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import java.awt.Image;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.sql.SQLException;
 import java.util.Objects;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Color;
 import java.awt.Font;
 
 public class ParkingManager extends JFrame {
@@ -35,6 +40,8 @@ public class ParkingManager extends JFrame {
 	private Contact contact;
 	
 	private MapView mapView;
+	
+	private JMenu menuStationnementEnCours;
 	
 	
 	@SuppressWarnings("deprecation")
@@ -117,6 +124,47 @@ public class ParkingManager extends JFrame {
 			}
 		});
 		
+		menuStationnementEnCours = new JMenu("Stationnement en cours");
+		menuStationnementEnCours.setFont(new Font("Segoe UI", Font.PLAIN, 16));
+		menuStationnementEnCours.setForeground(new Color(76, 175, 80)); 
+		menuStationnementEnCours.setVisible(false); 
+		menuStationnementEnCours.addMouseListener(new MouseAdapter() {
+		    public void mouseClicked(MouseEvent evt) {
+		        try {
+		            showView("StationnementEnCours");
+		        } catch (SQLException e) {
+		            e.printStackTrace();
+		        }
+		    }
+		});
+		menuBar.add(menuStationnementEnCours);
+		
+		Park park = this.serviceSQL.selectParkEnCours(this.contact);
+		
+		if (park != null) {
+			
+			this.showStationnementEnCoursButton();
+			
+			String nameStationnement = null;
+			if (park.getType() == 1) {
+				nameStationnement = "Stationnement en Parking";
+			} else if (park.getType() == 0) {
+				nameStationnement = "Stationnement en Voirie";
+			}
+            
+			this.getContentPane().add(
+	                new StationnementEnCours(this, this.serviceSQL, this.contact,
+	                    nameStationnement, park.getIdPark(),this.serviceSQL.selectVehicleByImmat(park.getVehicle().getImmat(), this.contact),
+	                    this.serviceSQL.selectLocationById(park.getLocation().getIdLocation()), 
+	                    park.getStartPark(), park.getEstimatedTime()), 
+	                "StationnementEnCours"
+	            );
+            
+            this.showView("StationnementEnCours");
+		}
+		
+		
+		
 		JMenuItem menuVoirie = new JMenuItem("Sationnement en Voirie");
 		menuVoirie.setFont(new Font("Segoe UI", Font.PLAIN, 15));
 		menuVoirie.addActionListener(e -> {
@@ -180,6 +228,18 @@ public class ParkingManager extends JFrame {
 		
 	}
 	
+	public void showStationnementEnCoursButton() {
+	    if (menuStationnementEnCours != null) {
+	        menuStationnementEnCours.setVisible(true);
+	    }
+	}
+	
+	public void hideStationnementEnCoursButton() {
+	    if (menuStationnementEnCours != null) {
+	        menuStationnementEnCours.setVisible(false);
+	    }
+	}
+	
 	public void showView(String viewName) throws SQLException {
 		
 		switch(viewName) {
@@ -201,7 +261,7 @@ public class ParkingManager extends JFrame {
 	            break;
 			}
 			case "Profile" : {
-	            contentPane.add(new Profile(this, serviceSQL, serviceSQL.getContactByMail(this.contact.getMail())), "Profile");
+	            contentPane.add(new Profile(this, serviceSQL, serviceSQL.selectContactByMail(this.contact.getMail())), "Profile");
 	            cardLayout.show(contentPane, "Profile");
 	            break;
 			}
@@ -214,6 +274,16 @@ public class ParkingManager extends JFrame {
 	            contentPane.add(new StationnementVoirie(this, serviceSQL, contact), "StationnementVoirie");
 	            cardLayout.show(contentPane, "StationnementVoirie");
 	            break;
+			}
+			
+			case "StationnementEnCours" : {
+			    cardLayout.show(contentPane, "StationnementEnCours");
+			    break;
+			}
+			
+			case "Paiement" : {
+			    cardLayout.show(contentPane, "Paiement");
+			    break;
 			}
 		}
 	}

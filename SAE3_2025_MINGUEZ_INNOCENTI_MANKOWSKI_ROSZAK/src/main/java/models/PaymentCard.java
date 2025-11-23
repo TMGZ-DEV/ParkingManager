@@ -10,9 +10,10 @@ public class PaymentCard {
 	private String _holderName;
 	private String _token;
 	private String _status;
+	private Contact _contact;
 	
 	public PaymentCard(int idPaymendCard, String brandCard, String last4, int expMonth, int expYear,
-			String holderName, String token, String status) {
+			String holderName, String token, String status, Contact contact) {
 		this._idPaymendCard = idPaymendCard;
 		this._brandCard = brandCard;
 		this._last4 = last4;
@@ -21,10 +22,11 @@ public class PaymentCard {
 		this._holderName = holderName;
 		this._token = token;
 		this._status = status;
+		this._contact = contact;
 	}
 	
 	public PaymentCard(String brandCard, String last4, int expMonth, int expYear,
-			String holderName, String token, String status) {
+			String holderName, String token, String status, Contact contact) {
 		this._brandCard = brandCard;
 		this._last4 = last4;
 		this._expMonth = expMonth;
@@ -32,6 +34,7 @@ public class PaymentCard {
 		this._holderName = holderName;
 		this._token = token;
 		this._status = status;
+		this._contact = contact;
 	}
 
 	public int getIdPaymendCard() {
@@ -65,6 +68,11 @@ public class PaymentCard {
 	public String getStatus() {
 		return this._status;
 	}
+
+	public Contact getContact() {
+		return _contact;
+	}
+
 	
 	
 	

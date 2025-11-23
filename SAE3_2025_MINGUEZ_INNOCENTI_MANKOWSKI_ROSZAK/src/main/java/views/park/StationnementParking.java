@@ -5,9 +5,11 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.util.Date;
 import java.sql.SQLException;
 import java.util.List;
 
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -15,12 +17,12 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JSpinner;
-import javax.swing.SpinnerDateModel;
+import javax.swing.JScrollPane;
 import javax.swing.border.EmptyBorder;
 
 import models.Contact;
-import models.Parking;
+import models.Location;
+import models.Park;
 import models.Vehicle;
 import services.SQLService;
 import views.ParkingManager;
@@ -35,9 +37,11 @@ public class StationnementParking extends JPanel {
     
     private JComboBox<String> vehiculeCmbb;
     private JComboBox<String> parkingCmbb;
-    private JSpinner heureArriveeSpin;
-    private JSpinner heureDepartSpin;
-    private JButton btnPaiement;
+    private JButton btnStationner;
+    
+    private boolean statutEvents = false;
+    
+    private JScrollPane scrollPane = null;
     
     
 	public StationnementParking(ParkingManager parent, SQLService serviceSQL, Contact contact) throws SQLException {
@@ -45,14 +49,18 @@ public class StationnementParking extends JPanel {
         this.serviceSQL = serviceSQL;
         this.contact = contact;
         
-        loadContentPane();
+        this.scrollPane = new JScrollPane(loadContentPane());
+        this.scrollPane.setBorder(null);
+        this.scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        this.scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
+        add(scrollPane, BorderLayout.CENTER);
+        
 	}
 
-	private void loadContentPane() throws SQLException {
+	private JPanel loadContentPane() throws SQLException {
 		setLayout(new BorderLayout(20, 20));
         setBorder(new EmptyBorder(30, 250, 30, 250));
         
-        // Panel principal avec le formulaire
         JPanel formPanel = new JPanel();
         formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
 
@@ -65,7 +73,7 @@ public class StationnementParking extends JPanel {
         formPanel.add(Box.createRigidArea(new Dimension(0, 5)));
         
         // Sous-titre
-        JLabel subtitleLabel = new JLabel("Réservez votre place dans un parking avec horaires d'arrivée et de départ");
+        JLabel subtitleLabel = new JLabel("Entrez dans un parking et commencez votre stationnement");
         subtitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         subtitleLabel.setForeground(new Color(100, 100, 100));
         subtitleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -74,142 +82,165 @@ public class StationnementParking extends JPanel {
         formPanel.add(Box.createRigidArea(new Dimension(0, 30)));
         
         // Section Véhicule
-        JLabel vehiculeLabel = new JLabel("Véhicule");
-        vehiculeLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        vehiculeLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formPanel.add(vehiculeLabel);
+        addLabel(formPanel, "Véhicule");
         
-        formPanel.add(Box.createRigidArea(new Dimension(0, 8)));
-        
-        // ComboBox véhicule
         this.vehiculeCmbb = new JComboBox<>();
-        this.vehiculeCmbb.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        this.vehiculeCmbb.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        this.vehiculeCmbb.setAlignmentX(Component.LEFT_ALIGNMENT);
-        loadVehicules();
+        styleComboBox(this.vehiculeCmbb);
         formPanel.add(this.vehiculeCmbb);
         
-        // Bouton ajouter véhicule
-        JButton addVehiculeBtn = new JButton("+");
-        addVehiculeBtn.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        addVehiculeBtn.setMaximumSize(new Dimension(50, 40));
-        addVehiculeBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        addVehiculeBtn.setToolTipText("Ajouter un véhicule");
-        formPanel.add(Box.createRigidArea(new Dimension(0, 5)));
-        formPanel.add(addVehiculeBtn);
-        
         formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         
-        // Section Nom du parking
-        JLabel parkingLabel = new JLabel("Nom du parking");
-        parkingLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        parkingLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formPanel.add(parkingLabel);
+        // Section Parking
+        addLabel(formPanel, "Nom du parking");
         
-        formPanel.add(Box.createRigidArea(new Dimension(0, 8)));
-        
-        
-        // Ajout du btn de paiement ici pour éviter les problèmes avec la verif du formulaire
-        this.btnPaiement = new JButton("Procéder au paiement");
-        
-        // ComboBox Parking
         this.parkingCmbb = new JComboBox<>();
-        this.parkingCmbb.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        this.parkingCmbb.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        this.parkingCmbb.setAlignmentX(Component.LEFT_ALIGNMENT);
-        this.parkingCmbb.addActionListener(e -> verifierFormulaire());
+        styleComboBox(this.parkingCmbb);
         formPanel.add(this.parkingCmbb);
+        
+        formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+        
+        this.vehiculeCmbb.addActionListener(e -> { 
+            if (!statutEvents) verifierFormulaire(); 
+        });
+        this.parkingCmbb.addActionListener(e -> { 
+            if (!statutEvents) verifierFormulaire(); 
+        });
+        
+        this.statutEvents = true;
+        loadVehicules();
         loadParkings();
+        this.statutEvents = false;
+
+        // Info tarification
+        JPanel infoPanel = new JPanel();
+        infoPanel.setLayout(new BoxLayout(infoPanel, BoxLayout.Y_AXIS));
+        infoPanel.setBackground(new Color(240, 248, 255));
+        infoPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(200, 220, 240), 1, true),
+            new EmptyBorder(15, 15, 15, 15)
+        ));
+        infoPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 120));
         
-        formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+        JLabel infoTitle = new JLabel("Tarification");
+        infoTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        infoTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoPanel.add(infoTitle);
         
-        // Section Heure d'arrivée
-        JLabel heureArriveeLabel = new JLabel("Heure d'arrivée");
-        heureArriveeLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        heureArriveeLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formPanel.add(heureArriveeLabel);
+        infoPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         
-        formPanel.add(Box.createRigidArea(new Dimension(0, 8)));
+        JLabel infoLabel1 = new JLabel("• Tarification au quart d'heure : 0,90 € par 15 minutes");
+        infoLabel1.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        infoLabel1.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoPanel.add(infoLabel1);
         
-        // Spinner heure d'arrivée
-        SpinnerDateModel arrivalModel = new SpinnerDateModel();
-        this.heureArriveeSpin = new JSpinner(arrivalModel);
-        JSpinner.DateEditor arrivalEditor = new JSpinner.DateEditor(this.heureArriveeSpin, "dd/MM/yyyy HH:mm");
-        this.heureArriveeSpin.setEditor(arrivalEditor);
-        this.heureArriveeSpin.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        this.heureArriveeSpin.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        this.heureArriveeSpin.setAlignmentX(Component.LEFT_ALIGNMENT);
-        this.heureArriveeSpin.addChangeListener(e -> verifierFormulaire());
-        formPanel.add(this.heureArriveeSpin);
+        JLabel infoLabel2 = new JLabel("• Votre stationnement commence dès maintenant");
+        infoLabel2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        infoLabel2.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoPanel.add(infoLabel2);
         
-        formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+        JLabel infoLabel3 = new JLabel("• Vous pourrez choisir votre heure de départ après");
+        infoLabel3.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        infoLabel3.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoPanel.add(infoLabel3);
         
-        // Section Heure de départ
-        JLabel heureDepartLabel = new JLabel("Heure de départ");
-        heureDepartLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        heureDepartLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formPanel.add(heureDepartLabel);
-        
-        formPanel.add(Box.createRigidArea(new Dimension(0, 8)));
-        
-        // Spinner heure de départ
-        SpinnerDateModel departModel = new SpinnerDateModel();
-        this.heureDepartSpin = new JSpinner(departModel);
-        JSpinner.DateEditor departEditor = new JSpinner.DateEditor(this.heureDepartSpin, "dd/MM/yyyy HH:mm");
-        this.heureDepartSpin.setEditor(departEditor);
-        this.heureDepartSpin.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        this.heureDepartSpin.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        this.heureDepartSpin.setAlignmentX(Component.LEFT_ALIGNMENT);
-        this.heureDepartSpin.addChangeListener(e -> verifierFormulaire());
-        formPanel.add(this.heureDepartSpin);
+        formPanel.add(infoPanel);
         
         formPanel.add(Box.createRigidArea(new Dimension(0, 30)));
         
-        // Bouton procéder au paiement
-        this.btnPaiement.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        this.btnPaiement.setBackground(new Color(120, 120, 120));
-        this.btnPaiement.setForeground(Color.WHITE);
-        this.btnPaiement.setFocusPainted(false);
-        this.btnPaiement.setBorderPainted(false);
-        this.btnPaiement.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
-        this.btnPaiement.setAlignmentX(Component.LEFT_ALIGNMENT);
-        this.btnPaiement.setEnabled(false);
-        this.btnPaiement.addActionListener(e -> procederAuPaiement());
+        // Bouton stationner
+        btnStationner = new JButton("Stationner dans le parking");
+        btnStationner.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        btnStationner.setBackground(new Color(120, 120, 120));
+        btnStationner.setForeground(Color.WHITE);
+        btnStationner.setFocusPainted(false);
+        btnStationner.setBorderPainted(false);
+        btnStationner.setEnabled(false);
+        btnStationner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
+        btnStationner.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnStationner.addActionListener(e -> commencerStationnement());
         
-        formPanel.add(this.btnPaiement);
+        formPanel.add(btnStationner);
         
         add(formPanel, BorderLayout.CENTER);
-	}
-	
-	public void loadVehicules() throws SQLException {
-		List<Vehicle> vehicules = this.serviceSQL.selectVehiculesByContact(this.contact);
-		for (Vehicle v : vehicules) {
-			this.vehiculeCmbb.addItem(v.getImmat());
-		}
-	}
-	
-	public void loadParkings() throws SQLException {
-		List<Parking> parkings = this.serviceSQL.selectParkings();
-		for (Parking p : parkings) {
-			this.parkingCmbb.addItem(p.getLabel());
-		}
-	}
-	
-	private void verifierFormulaire() {
-        int parkingIndex = this.parkingCmbb.getSelectedIndex();
         
-        if (parkingIndex > 0) {
-            this.btnPaiement.setEnabled(true);
-            this.btnPaiement.setBackground(new Color(45, 45, 48));
+        return formPanel;
+	}
+	
+	private void addLabel(JPanel panel, String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(label);
+        panel.add(Box.createRigidArea(new Dimension(0, 8)));
+    }
+    
+    private void styleComboBox(JComboBox<String> comboBox) {
+        comboBox.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        comboBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        comboBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+    }
+    
+    public void loadVehicules() throws SQLException {
+        this.vehiculeCmbb.removeAllItems(); 
+        this.vehiculeCmbb.addItem("Sélectionnez un véhicule");
+        List<Vehicle> vehicules = this.serviceSQL.selectVehiclesByContact(this.contact);
+        for (Vehicle v : vehicules) {
+            this.vehiculeCmbb.addItem(v.getImmat());
+        }
+        this.vehiculeCmbb.setSelectedIndex(0);
+    }
+    
+    public void loadParkings() throws SQLException {
+        this.parkingCmbb.removeAllItems();  
+        this.parkingCmbb.addItem("Sélectionnez un parking");
+        List<Location> parkings = this.serviceSQL.selectParkings();
+        for (Location p : parkings) {
+            this.parkingCmbb.addItem(p.getLabel());
+        }
+        this.parkingCmbb.setSelectedIndex(0);  
+    }
+    
+    private void verifierFormulaire() {
+        int vehiculeIndex = vehiculeCmbb.getSelectedIndex();
+        int parkingIndex = parkingCmbb.getSelectedIndex();
+        
+        if (vehiculeIndex > 0 && parkingIndex > 0) {
+            btnStationner.setEnabled(true);
+            btnStationner.setBackground(new Color(76, 175, 80)); // Vert
         } else {
-        	this.btnPaiement.setEnabled(false);
-        	this.btnPaiement.setBackground(new Color(120, 120, 120));
+            btnStationner.setEnabled(false);
+            btnStationner.setBackground(new Color(120, 120, 120));
         }
     }
-	
-	private void procederAuPaiement() {
-        String parking = (String) this.parkingCmbb.getSelectedItem();
-        String vehicule = (String) this.vehiculeCmbb.getSelectedItem();
+    
+    private void commencerStationnement() {
+		try {
+	    	Park parkEnCours = this.serviceSQL.selectParkEnCours(this.contact);
+	    	
+			if (parkEnCours != null) {
+				JOptionPane.showMessageDialog(
+		                this,
+		                "Un stationnement est déjà en cours.\n" +
+		                "Veuillez terminer ce stationnement avant d'en commencer un nouveau.",
+		                "Stationnement déjà en cours",
+		                JOptionPane.WARNING_MESSAGE
+		            );
+				return;
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+			JOptionPane.showMessageDialog(
+		            this,
+		            "Erreur lors de la vérification du stationnement en cours : " + e.getMessage(),
+		            "Erreur",
+		            JOptionPane.ERROR_MESSAGE
+		        );
+		        return;
+		}
+    	
+        String parking = (String) parkingCmbb.getSelectedItem();
+        String vehicule = (String) vehiculeCmbb.getSelectedItem();
         
         if (parking == null || parking.equals("Sélectionnez un parking")) {
             JOptionPane.showMessageDialog(this, 
@@ -219,17 +250,24 @@ public class StationnementParking extends JPanel {
             return;
         }
         
-        double prix = 0;
+        // Heure d'arrivée = maintenant
+        Date arrivee = new Date();
         
         try {
-            // Naviguer vers la page de paiement
-            this.parent.getContentPane().add(
-                new PaiementPanel(this.parent, serviceSQL, contact, 
-                    "Stationnement en parking", vehicule, parking, 0, prix), 
-                "Paiement"
+        	
+        	int idStationnement = this.serviceSQL.insertStationnementLocation(vehicule, arrivee, 1, 1, 
+        			this.serviceSQL.selectLocationByName(parking).getIdLocation());
+            
+            parent.showStationnementEnCoursButton();
+            
+            parent.getContentPane().add(
+                new StationnementEnCours(parent, serviceSQL, contact,
+                    "Stationnement en parking", idStationnement, this.serviceSQL.selectVehicleByImmat(vehicule, contact), 
+                    this.serviceSQL.selectLocationByName(parking), arrivee, 60), 
+                "StationnementEnCours"
             );
             
-            this.parent.showView("Paiement");
+            parent.showView("StationnementEnCours");
             
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, 
