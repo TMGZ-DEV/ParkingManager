@@ -3,19 +3,19 @@
 ## 🗣️ Outils de communication
 
 - **Microsoft Teams** — messagerie instantanée, visios d’équipe, partage rapide.
-- **Discord** — échanges informels et **envoi de fichiers** (salon #fichiers).
+- **Discord** — échanges informels et **envoi de fichiers**.
 - **Google Drive** — partage de fichiers et la rédaction.
 
 ---
 
 ## 🧰 Outils de travail
 
+- **Eclipse** — développement Java / IDE.
+- **GitLab** — dépôt du code & suivi **Sprint** (issues, milestones, MRs).
+- **MySQL Workbench** — gestion et interrogation de la base de données.
+- **Looping** — création du MCD.
 - **Trello** — gestion du backlog, tâches par sprint, checklists.
 - **Miro** — **Story Mapping** (epics → user stories → tâches).
-- **GitLab** — dépôt du code & suivi **Sprint 0** (issues, milestones, MRs).
-- **Looping** — création du MCD.
-- **Oracle SQL Developper** — gestion et interrogation de la base de données.
-- **Eclipse** — développement Java / IDE.
 - **Visual Studio Code** — édition de code polyvalente / IDE léger.
 
 ---
