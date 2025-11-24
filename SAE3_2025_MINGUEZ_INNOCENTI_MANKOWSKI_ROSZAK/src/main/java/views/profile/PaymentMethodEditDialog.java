@@ -11,7 +11,6 @@ public class PaymentMethodEditDialog extends JDialog {
 
     private final SQLService serviceSQL;
     private final int idPaymentMethod;
-    private final Profile profile;
 
     private JTextField txtBrand, txtMasked, txtExpMonth, txtExpYear;
     private JComboBox<String> cmbStatus;
@@ -24,7 +23,6 @@ public class PaymentMethodEditDialog extends JDialog {
         super(SwingUtilities.getWindowAncestor(profile), "Modifier une carte de paiement", ModalityType.APPLICATION_MODAL);
         this.serviceSQL = serviceSQL;
         this.idPaymentMethod = idPaymentMethod;
-        this.profile = profile;
 
         loadContentPane(brand, masked, expMonth, expYear, status);
         pack();

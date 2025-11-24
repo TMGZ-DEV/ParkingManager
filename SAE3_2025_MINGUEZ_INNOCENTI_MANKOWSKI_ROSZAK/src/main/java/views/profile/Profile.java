@@ -24,7 +24,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 
 public class Profile extends JPanel {
@@ -718,7 +717,7 @@ public class Profile extends JPanel {
         btnSwitchStatus.setEnabled(false);
 
         paymentButtons.add(btnAddCard);
-        paymentButtons.add(btnEditCard);
+        //paymentButtons.add(btnEditCard);
         paymentButtons.add(btnDeleteCard);
         paymentButtons.add(btnSwitchStatus);
 

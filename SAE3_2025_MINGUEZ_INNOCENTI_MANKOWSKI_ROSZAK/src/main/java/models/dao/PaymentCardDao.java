@@ -36,7 +36,7 @@ public class PaymentCardDao {
         final String sqlQuery =
             "UPDATE CartePaiement " +
             "SET MoisExpiration = ?, AnneeExpiration = ?, Status = ? " +
-            "WHERE IdMethodeCP = ?";
+            "WHERE IdCartePaiement = ?";
 
         try (PreparedStatement ps = cn.prepareStatement(sqlQuery)) {
             ps.setInt(1, expMonth);
@@ -48,7 +48,7 @@ public class PaymentCardDao {
     }
 	
 	public int deletePaymentCard(Connection cn, int idPaymentMethod) throws SQLException {
-        final String sqlQuery = "DELETE FROM CartePaiement WHERE IdMethodeCP = ?";
+        final String sqlQuery = "DELETE FROM CartePaiement WHERE IdCartePaiement = ?";
         try (PreparedStatement ps = cn.prepareStatement(sqlQuery)) {
             ps.setInt(1, idPaymentMethod);
             return ps.executeUpdate();

@@ -20,13 +20,11 @@ import views.ParkingManager;
 
 public class MapView extends JPanel {
     private static final long serialVersionUID = 1L;
-    private ParkingManager parent;
     private SQLService serviceSQL;
     private final JFXPanel jfxPanel = new JFXPanel();
     private WebEngine webEngine;
 
     public MapView(ParkingManager parent, SQLService serviceSQL) {
-        this.parent = parent;
         this.serviceSQL = serviceSQL;
         setLayout(new BorderLayout());
         add(jfxPanel, BorderLayout.CENTER);

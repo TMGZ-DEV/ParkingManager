@@ -8,17 +8,13 @@ import models.enums.VehicleType;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.MaskFormatter;
-import javax.swing.text.NumberFormatter;
-
 import java.awt.*;
 import java.sql.SQLException;
-import java.text.DecimalFormat;
 import java.util.List;
 
 @SuppressWarnings("serial")
 public class VehicleAddDialog extends JDialog {
 
-    private final Profile profile;
     private final SQLService serviceSQL;
     private final Contact contact;
 
@@ -28,7 +24,6 @@ public class VehicleAddDialog extends JDialog {
 
     public VehicleAddDialog(Profile profile, SQLService serviceSQL, Contact contact) {
         super(SwingUtilities.getWindowAncestor(profile), "Ajouter un véhicule", ModalityType.APPLICATION_MODAL);
-        this.profile = profile;
         this.serviceSQL = serviceSQL;
         this.contact = contact;
 
@@ -194,7 +189,7 @@ public class VehicleAddDialog extends JDialog {
 
         double hauteur;
         try {
-            hauteurStr = hauteurStr.replace(',', '.'); // remplace les virgules par des points pour pouvoir utiliser les 2 
+            hauteurStr = hauteurStr.replace(',', '.'); 
             hauteur = Double.parseDouble(hauteurStr);
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this,

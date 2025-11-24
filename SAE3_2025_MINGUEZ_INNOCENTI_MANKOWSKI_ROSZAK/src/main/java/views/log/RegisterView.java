@@ -137,7 +137,7 @@ public class RegisterView extends JPanel {
                 new Color(0, 0, 220), Color.WHITE);
         createAcc.setPreferredSize(new Dimension(200, 45));
         
-        
+        /*
         // TEMP -> Connection vers ADMIN
         ActionListener adminCon = (e -> {
         	try {
@@ -155,12 +155,13 @@ public class RegisterView extends JPanel {
             }
         });
         JButton adminBtn = new JButton("Admin", 21, Font.PLAIN, adminCon, new Color(220, 0, 0), Color.BLACK);
-        // TEMP -> FIN Connection vers ADMIN
+        */
         
+        // TEMP -> FIN Connection vers ADMIN
         
         panel.add(login);
         panel.add(createAcc);
-        panel.add(adminBtn);
+        //panel.add(adminBtn);
         
         return panel;
     }

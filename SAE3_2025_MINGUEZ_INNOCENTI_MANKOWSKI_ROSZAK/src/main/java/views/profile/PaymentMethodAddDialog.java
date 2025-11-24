@@ -15,14 +15,12 @@ public class PaymentMethodAddDialog extends JDialog {
 
     private final SQLService serviceSQL;
     private final Contact contact;
-    private final Profile profile;
 
     private JTextField txtHolder, txtNumber, txtExpMonth, txtExpYear, txtCvc;
     private boolean saved = false;
 
     public PaymentMethodAddDialog(Profile profile, Contact contact, SQLService serviceSQL) {
         super(SwingUtilities.getWindowAncestor(profile), "Ajouter une carte de paiement", ModalityType.APPLICATION_MODAL);
-        this.profile = profile;
         this.serviceSQL = serviceSQL;
         this.contact = contact;
 
@@ -136,6 +134,7 @@ public class PaymentMethodAddDialog extends JDialog {
 
             if (holder.isEmpty()) throw new IllegalArgumentException("Le nom du titulaire est requis.");
             if (!CardService.isValid(number)) throw new IllegalArgumentException("Numéro de carte invalide.");
+            if (yy < 2100 || yy > 2025) throw new IllegalArgumentException("L'année doit être compris entre 2025 et 2100");
             if (mm < 1 || mm > 12) throw new IllegalArgumentException("Le mois doit être compris entre 01 et 12.");
             CardService.ensureNotExpired(mm, yy);
             if (cvc.length() < 3 || cvc.length() > 4) throw new IllegalArgumentException("CVC invalide.");

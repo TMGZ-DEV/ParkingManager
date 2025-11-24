@@ -44,7 +44,7 @@ public class CardService {
         if (number.matches("^6(?:011|5\\d{2})\\d{12}$")) {
         	return "DISCOVER";
         }
-        return "UNKNOWN";
+        return "Inconnu";
 	}
 	
 	public static String last4(String number) {
