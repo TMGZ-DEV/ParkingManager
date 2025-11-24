@@ -41,7 +41,8 @@ public class StationnementVoirie extends JPanel {
     private JComboBox<String> vehiculeCmbb;
     private JComboBox<String> zoneCmbb;
     private JSpinner dureeSpinner;
-    private int dureeEstimee;
+    private double dureeEstimee;
+    private int duree;
 
     private JPanel recapPanel;
     private JLabel recapZoneLabel;
@@ -227,7 +228,9 @@ public class StationnementVoirie extends JPanel {
         }
 
         String zone  = String.valueOf(zoneCmbb.getSelectedItem());
-        dureeEstimee = (int) dureeSpinner.getValue() * 60;
+        dureeEstimee = (double) dureeSpinner.getValue();
+        
+        this.duree = (int) (dureeEstimee * 60);
 
         // Validation métier via TarifService
         if (!TarifService.isDureeValide(zone, dureeEstimee)) {
@@ -319,7 +322,7 @@ public class StationnementVoirie extends JPanel {
         Date arrivee = new Date();
 
         try {
-            int idStationnement = this.serviceSQL.insertStationnementLocation(vehicule, arrivee, this.dureeEstimee, 0,
+            int idStationnement = this.serviceSQL.insertStationnementLocation(vehicule, arrivee, this.duree, 0,
                 this.serviceSQL.selectLocationByName(zone).getIdLocation());
             
             parent.showStationnementEnCoursButton();
@@ -333,7 +336,7 @@ public class StationnementVoirie extends JPanel {
                     this.serviceSQL.selectVehicleByImmat(vehicule, contact), 
                     this.serviceSQL.selectLocationByName(zone), 
                     arrivee,
-                    this.dureeEstimee
+                    this.duree
                 ), 
                 "StationnementEnCours"
             );

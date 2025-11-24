@@ -134,10 +134,10 @@ public class PaymentMethodAddDialog extends JDialog {
 
             if (holder.isEmpty()) throw new IllegalArgumentException("Le nom du titulaire est requis.");
             if (!CardService.isValid(number)) throw new IllegalArgumentException("Numéro de carte invalide.");
-            if (yy < 2100 || yy > 2025) throw new IllegalArgumentException("L'année doit être compris entre 2025 et 2100");
+            if (yy > 2100 || yy < 2025) throw new IllegalArgumentException("L'année doit être compris entre 2025 et 2100");
             if (mm < 1 || mm > 12) throw new IllegalArgumentException("Le mois doit être compris entre 01 et 12.");
             CardService.ensureNotExpired(mm, yy);
-            if (cvc.length() < 3 || cvc.length() > 4) throw new IllegalArgumentException("CVC invalide.");
+            if (cvc.length() != 3) throw new IllegalArgumentException("CVC invalide.");
 
             String brand = CardService.detectBrand(number);
             String last4 = CardService.last4(number);
