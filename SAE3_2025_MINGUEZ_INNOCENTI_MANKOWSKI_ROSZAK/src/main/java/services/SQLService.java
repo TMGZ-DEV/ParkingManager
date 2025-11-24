@@ -140,7 +140,7 @@ public class SQLService {
 	
 	public List<Vehicle> selectVehiculesByContact(Contact contact) throws SQLException {
 		VehicleDao dao = new VehicleDao();
-		return dao.selectVehiculesByContact(this.getConnectionDB(), contact, contact.getIdContact());
+		return dao.selectVehiculesByContact(this.getConnectionDB(), contact.getIdContact());
 	}
 	
 	public List<Parking> selectParkings() throws SQLException {
@@ -152,8 +152,31 @@ public class SQLService {
 		VehicleDao dao = new VehicleDao();
 		dao.deleteVehicle(this.getConnectionDB(), vehicle.getImmat());
 	}
-
 	
+	public void addVehicle(Vehicle vehicle) throws SQLException{
+		VehicleDao dao = new VehicleDao();
+		dao.addVehicle(this.getConnectionDB(), vehicle);
+	}
+
+	public void updateVehicle(Vehicle vehicle) throws SQLException {
+	    VehicleDao dao = new VehicleDao();
+	    dao.updateVehicle(this.getConnectionDB(), vehicle);
+	}
+	
+	public void setVehicleAsDefault(Vehicle vehicle) throws SQLException {
+	    VehicleDao dao = new VehicleDao();
+	    Connection con = this.getConnectionDB();	    
+	    try {
+	        dao.resetDefaultsForContact(con, vehicle.getIdContact());
+	        
+	        vehicle.setDefault(true);
+	        dao.updateVehicle(con, vehicle);
+	        
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        throw e; 
+	    }
+	}
 	
 	// -------------------------------------------------------//
 	// 						  ADMIN							  //

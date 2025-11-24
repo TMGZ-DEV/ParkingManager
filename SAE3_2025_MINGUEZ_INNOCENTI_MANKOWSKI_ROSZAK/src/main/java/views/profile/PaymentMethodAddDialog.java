@@ -6,66 +6,124 @@ import models.Contact;
 import models.PaymentCard;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.UUID;
 
 @SuppressWarnings("serial")
 public class PaymentMethodAddDialog extends JDialog {
+
     private final SQLService serviceSQL;
     private final Contact contact;
-    private Profile profile;
+    private final Profile profile;
 
     private JTextField txtHolder, txtNumber, txtExpMonth, txtExpYear, txtCvc;
     private boolean saved = false;
 
     public PaymentMethodAddDialog(Profile profile, Contact contact, SQLService serviceSQL) {
-    	this.profile = profile;
+        super(SwingUtilities.getWindowAncestor(profile), "Ajouter une carte de paiement", ModalityType.APPLICATION_MODAL);
+        this.profile = profile;
         this.serviceSQL = serviceSQL;
         this.contact = contact;
 
-        setLayout(new BorderLayout(10,10));
-        JPanel form = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6,6,6,6);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1.0;
+        loadContentPane();
+        pack();
+        setLocationRelativeTo(profile);
+    }
 
-        txtHolder   = new JTextField(24);
-        txtNumber   = new JTextField(24);
-        txtExpMonth = new JTextField(2);
-        txtExpYear  = new JTextField(4);
-        txtCvc      = new JTextField(4);
+    private void loadContentPane() {
+        setLayout(new BorderLayout(15, 15));
+        getContentPane().setBackground(Color.WHITE);
 
-        int y=0;
-        gbc.gridx=0; gbc.gridy=y; form.add(new JLabel("Cardholder name:"), gbc);
-        gbc.gridx=1; form.add(txtHolder, gbc);
+        
+        JPanel mainPanel = new JPanel();
+        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+        mainPanel.setBorder(new EmptyBorder(25, 30, 25, 30));
+        mainPanel.setBackground(Color.WHITE);
 
-        gbc.gridy=++y; gbc.gridx=0; form.add(new JLabel("Card number:"), gbc);
-        gbc.gridx=1; form.add(txtNumber, gbc);
+        // Titre
+        JLabel titleLabel = new JLabel("Ajouter une carte de paiement");
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        mainPanel.add(titleLabel);
 
-        gbc.gridy=++y; gbc.gridx=0; form.add(new JLabel("Exp. month (MM):"), gbc);
-        gbc.gridx=1; form.add(txtExpMonth, gbc);
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        gbc.gridy=++y; gbc.gridx=0; form.add(new JLabel("Exp. year (YYYY):"), gbc);
-        gbc.gridx=1; form.add(txtExpYear, gbc);
+        // Message informatif
+        JLabel infoLabel = new JLabel("<html>Veuillez saisir les informations de votre carte ci-dessous.</html>");
+        infoLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        infoLabel.setForeground(new Color(120, 120, 120));
+        infoLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        mainPanel.add(infoLabel);
 
-        gbc.gridy=++y; gbc.gridx=0; form.add(new JLabel("CVC:"), gbc);
-        gbc.gridx=1; form.add(txtCvc, gbc);
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 25)));
 
-        add(form, BorderLayout.CENTER);
+        // Champs
+        addTextField(mainPanel, "Nom du titulaire", txtHolder = createTextField());
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton btnCancel = new JButton("Cancel");
-        JButton btnSave   = new JButton("Add");
-        actions.add(btnCancel);
-        actions.add(btnSave);
-        add(actions, BorderLayout.SOUTH);
+        addTextField(mainPanel, "Numéro de carte", txtNumber = createTextField());
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
 
+        addTextField(mainPanel, "Mois d'expiration (MM)", txtExpMonth = createTextField());
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+
+        addTextField(mainPanel, "Année d'expiration (YYYY)", txtExpYear = createTextField());
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+
+        addTextField(mainPanel, "CVC", txtCvc = createTextField());
+
+        add(mainPanel, BorderLayout.CENTER);
+
+        // Boutons
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 15));
+        buttonPanel.setBackground(Color.WHITE);
+
+        JButton btnCancel = new JButton("Annuler");
+        btnCancel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        btnCancel.setPreferredSize(new Dimension(100, 40));
+        btnCancel.setBackground(Color.WHITE);
+        btnCancel.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1));
+        btnCancel.setFocusPainted(false);
         btnCancel.addActionListener(e -> dispose());
+
+        JButton btnSave = new JButton("Ajouter");
+        btnSave.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btnSave.setPreferredSize(new Dimension(110, 40));
+        btnSave.setBackground(new Color(33, 150, 243));
+        btnSave.setForeground(Color.WHITE);
+        btnSave.setFocusPainted(false);
+        btnSave.setBorderPainted(false);
         btnSave.addActionListener(e -> onSave());
 
-        pack();
-        setLocationRelativeTo(this.profile);
+        buttonPanel.add(btnCancel);
+        buttonPanel.add(btnSave);
+        add(buttonPanel, BorderLayout.SOUTH);
+
+
+    }
+
+    private JTextField createTextField() {
+        JTextField textField = new JTextField();
+        textField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        textField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        textField.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
+            new EmptyBorder(8, 12, 8, 12)
+        ));
+        textField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return textField;
+    }
+
+    private void addTextField(JPanel panel, String labelText, JTextField textField) {
+        JLabel label = new JLabel(labelText);
+        label.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        label.setForeground(new Color(100, 100, 100));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(label);
+
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(textField);
     }
 
     private void onSave() {
@@ -76,24 +134,23 @@ public class PaymentMethodAddDialog extends JDialog {
             int yy = Integer.parseInt(txtExpYear.getText().trim());
             String cvc = txtCvc.getText().trim();
 
-            if (holder.isEmpty()) throw new IllegalArgumentException("Cardholder required.");
-            if (!CardService.isValid(number)) throw new IllegalArgumentException("Card number invalid.");
-            if (mm < 1 || mm > 12) throw new IllegalArgumentException("Month must be 01..12.");
+            if (holder.isEmpty()) throw new IllegalArgumentException("Le nom du titulaire est requis.");
+            if (!CardService.isValid(number)) throw new IllegalArgumentException("Numéro de carte invalide.");
+            if (mm < 1 || mm > 12) throw new IllegalArgumentException("Le mois doit être compris entre 01 et 12.");
             CardService.ensureNotExpired(mm, yy);
-            if (cvc.length() < 3 || cvc.length() > 4) throw new IllegalArgumentException("CVC invalid.");
+            if (cvc.length() < 3 || cvc.length() > 4) throw new IllegalArgumentException("CVC invalide.");
 
             String brand = CardService.detectBrand(number);
             String last4 = CardService.last4(number);
             String token = "tok_" + UUID.randomUUID().toString().replace("-", "");
 
-            
-            
             this.serviceSQL.addPaymentCard(contact.getIdContact(), new PaymentCard(brand, last4, mm, yy, holder, token, "ACTIVE"));
 
             saved = true;
+            JOptionPane.showMessageDialog(this, "Carte ajoutée avec succès !", "Succès", JOptionPane.INFORMATION_MESSAGE);
             dispose();
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validation/DB error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erreur de validation", JOptionPane.WARNING_MESSAGE);
         }
     }
 

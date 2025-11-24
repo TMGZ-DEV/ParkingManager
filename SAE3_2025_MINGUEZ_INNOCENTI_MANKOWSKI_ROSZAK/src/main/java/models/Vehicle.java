@@ -8,11 +8,11 @@ public class Vehicle {
 	private String _immat;
 	private double _height;
 	private VehicleType _vehicleTYpe;
-	private Contact _idContact;
+	private int _idContact;
 	private int _default;
 	
 	
-	public Vehicle(String immat, double height, VehicleType vType, Contact contact, int _default) {
+	public Vehicle(String immat, double height, VehicleType vType, int contact, int _default) {
 		this._immat = immat;
 		this._height = height;
 		this._vehicleTYpe = vType;
@@ -36,7 +36,7 @@ public class Vehicle {
 	}
 	
 
-	public Contact getContact() {
+	public int getIdContact() {
 		return this._idContact;
 	}
 	
@@ -46,5 +46,9 @@ public class Vehicle {
 	
 	public boolean isDefault() {
 		return this._default == 1;
+	}
+	
+	public void setDefault(boolean isDefault) {
+	    this._default = isDefault? 1 : 0;
 	}
 }

@@ -482,11 +482,10 @@ public class Profile extends JPanel {
     
     private void loadVehicles() {
         vehiclesPanel.removeAll();
-        List<Vehicle> vehicles = new ArrayList<>();
+        List<Vehicle> vehicles;
 
         try {
-            this.serviceSQL.selectVehiculesByContact(this.contact);
-
+            vehicles = this.serviceSQL.selectVehiculesByContact(this.contact); 
             if (vehicles.isEmpty()) {
                 JLabel emptyLabel = new JLabel("Aucun véhicule enregistré");
                 emptyLabel.setFont(new Font("Segoe UI", Font.ITALIC, 14));
@@ -513,34 +512,68 @@ public class Profile extends JPanel {
     private JPanel createVehicleCard(Vehicle vehicle) {
         JPanel card = new JPanel(new BorderLayout(15, 0));
         card.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(230, 230, 230), 1, true),
-            new EmptyBorder(20, 20, 20, 20)
-        ));
+                BorderFactory.createLineBorder(new Color(230, 230, 230), 1, true),
+                new EmptyBorder(15, 20, 15, 20) 
+            ));
         card.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 80));
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
+        card.setBackground(Color.WHITE);
 
         // Informations véhicule
         JPanel infoPanel = new JPanel();
         infoPanel.setLayout(new BoxLayout(infoPanel, BoxLayout.Y_AXIS));
-
+        infoPanel.setBackground(Color.WHITE);
+        
         // Plaque d'immatriculation
         JPanel platePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
 
         JLabel plateLabel = new JLabel(vehicle.getImmat());
         plateLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
         platePanel.add(plateLabel);
-
-        // Badge "Par défaut" si c'est le véhicule par défaut
+        platePanel.setBackground(Color.WHITE);
+        
+        platePanel.add(Box.createRigidArea(new Dimension(15, 0)));
+        
+        // Bouton pour changer véhicule Par Défaut
         if (vehicle.isDefault()) {
-            platePanel.add(Box.createRigidArea(new Dimension(10, 0)));
             JLabel defaultBadge = new JLabel("Par défaut");
-            defaultBadge.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            defaultBadge.setFont(new Font("Segoe UI", Font.BOLD, 12));
             defaultBadge.setForeground(new Color(33, 150, 243));
+            defaultBadge.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(33, 150, 243), 1, true),
+                new EmptyBorder(2, 8, 2, 8)
+            ));
             platePanel.add(defaultBadge);
+        } else {
+            JButton btnMakeDefault = new JButton("Définir par défaut");
+            btnMakeDefault.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            btnMakeDefault.setForeground(new Color(100, 100, 100)); 
+            btnMakeDefault.setBackground(new Color(245, 245, 245));
+            btnMakeDefault.setFocusPainted(false);
+            btnMakeDefault.setBorder(BorderFactory.createCompoundBorder(
+                 new LineBorder(new Color(200, 200, 200), 1, true),
+                 new EmptyBorder(2, 8, 2, 8)
+            ));
+            btnMakeDefault.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            
+            btnMakeDefault.addMouseListener(new java.awt.event.MouseAdapter() {
+                public void mouseEntered(java.awt.event.MouseEvent evt) {
+                    btnMakeDefault.setForeground(new Color(33, 150, 243));
+                    btnMakeDefault.setBorder(new LineBorder(new Color(33, 150, 243), 1, true));
+                }
+                public void mouseExited(java.awt.event.MouseEvent evt) {
+                    btnMakeDefault.setForeground(new Color(100, 100, 100));
+                    btnMakeDefault.setBorder(new LineBorder(new Color(200, 200, 200), 1, true));
+                }
+            });
+            btnMakeDefault.addActionListener(e -> changeDefaultVehicle(vehicle));
+            
+            platePanel.add(btnMakeDefault);
         }
-
+        
         infoPanel.add(platePanel);
         infoPanel.add(Box.createRigidArea(new Dimension(0, 5)));
+        
 
         // Hauteur et type
         JLabel detailsLabel = new JLabel(
@@ -572,9 +605,7 @@ public class Profile extends JPanel {
         VehicleAddDialog dialog = new VehicleAddDialog(this, serviceSQL, contact);
         dialog.setVisible(true);
         
-        if (dialog.isSaved()) {
-            loadVehicles();
-        }
+        loadVehicles();
     }
     
     private void deleteVehicle(Vehicle vehicle) {
@@ -584,14 +615,42 @@ public class Profile extends JPanel {
 
         if (confirm == JOptionPane.YES_OPTION) {
             try {
+                boolean wasDefault = vehicle.isDefault();
+
                 this.serviceSQL.deleteVehicle(vehicle);
+
+                if (wasDefault) {
+                    List<Vehicle> remainingVehicles = this.serviceSQL.selectVehiculesByContact(this.contact);
+                    
+                    if (!remainingVehicles.isEmpty()) {
+                        Vehicle newDefault = remainingVehicles.get(0);
+                        newDefault.setDefault(true);
+
+                        this.serviceSQL.updateVehicle(newDefault); 
+                    }
+                }
+
                 loadVehicles();
                 JOptionPane.showMessageDialog(this, "Véhicule supprimé avec succès.");
+                
             } catch (SQLException ex) {
                 JOptionPane.showMessageDialog(this,
                     "Erreur lors de la suppression : " + ex.getMessage(),
                     "Erreur", JOptionPane.ERROR_MESSAGE);
             }
+        }
+    }
+    
+    private void changeDefaultVehicle(Vehicle newDefault) {
+        try {
+            this.serviceSQL.setVehicleAsDefault(newDefault);
+            
+            loadVehicles();
+            
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, 
+                "Erreur lors du changement de véhicule par défaut : " + ex.getMessage(),
+                "Erreur", JOptionPane.ERROR_MESSAGE);
         }
     }
     
