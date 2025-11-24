@@ -144,8 +144,7 @@ public class PaymentMethodAddDialog extends JDialog {
             String last4 = CardService.last4(number);
             String token = "tok_" + UUID.randomUUID().toString().replace("-", "");
 
-            this.serviceSQL.addPaymentCard(contact.getIdContact(), new PaymentCard(brand, last4, mm, yy, holder, token, "ACTIVE"));
-
+            this.serviceSQL.insertPaymentCard(contact.getIdContact(), new PaymentCard(brand, last4, mm, yy, holder, token, "ACTIVE", this.contact));
             saved = true;
             JOptionPane.showMessageDialog(this, "Carte ajoutée avec succès !", "Succès", JOptionPane.INFORMATION_MESSAGE);
             dispose();

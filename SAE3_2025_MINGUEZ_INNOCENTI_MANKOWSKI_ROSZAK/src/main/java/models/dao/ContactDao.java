@@ -28,7 +28,7 @@ public class ContactDao {
         
 	}
 	
-	public List<Contact> getContacts(Connection con) throws SQLException{
+	public List<Contact> selectContacts(Connection con) throws SQLException{
 		List<Contact> contacts = new ArrayList<>();
 		ResultSet resQuery = null;
 
@@ -55,7 +55,7 @@ public class ContactDao {
         
 	}
 	
-	public Contact getContactByMail(Connection con, String mail) throws SQLException {
+	public Contact selectContactByMail(Connection con, String mail) throws SQLException {
 		Contact contact = null;
 		String sqlQuery = "SELECT IdContact, Prénom, Nom, Téléphone, Mail, MDPHash, Adresse, CodePostal, Ville, Pays FROM CONTACT WHERE Mail = ?;"; 
 		
@@ -128,5 +128,33 @@ public class ContactDao {
             ps.executeUpdate();
         }
     }
+    
+    public Contact selectContactById(Connection con, int idContact) throws SQLException {
+		Contact contact = null;
+		String sqlQuery = "SELECT IdContact, Prénom, Nom, Téléphone, Mail, MDPHash, Adresse, CodePostal, Ville, Pays FROM CONTACT WHERE IdContact = ?;"; 
+		
+		
+		try (PreparedStatement ps = con.prepareStatement(sqlQuery)) {
+			ps.setInt(1, idContact);
+			
+			try (ResultSet resQuery = ps.executeQuery()){
+				while (resQuery.next()) {
+					contact = new Contact(resQuery.getInt(1),
+			    			resQuery.getString(2),
+			    			resQuery.getString(3),
+			    			resQuery.getString(4),
+			    			resQuery.getString(5),
+			    			resQuery.getString(6),
+			    			resQuery.getString(7),
+			    			resQuery.getString(8),
+			    			resQuery.getString(9),
+			    			resQuery.getString(10));
+				}
+			}
+			
+		}
+			
+		return contact;
+	}
 
 }

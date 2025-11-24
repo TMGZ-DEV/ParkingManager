@@ -204,14 +204,14 @@ public class VehicleAddDialog extends JDialog {
         }
 
         try {
-            List<Vehicle> vehicules = serviceSQL.selectVehiculesByContact(contact);
+            List<Vehicle> vehicules = serviceSQL.selectVehiclesByContact(contact);
             int defaut = vehicules.isEmpty() ? 1 : 0;
 
-            serviceSQL.addVehicle(new Vehicle(
+            serviceSQL.insertVehicle(new Vehicle(
                 immatriculation.toUpperCase(),
                 hauteur,
                 type,
-                contact.getIdContact(),
+                contact,
                 defaut
             ));
 
@@ -230,7 +230,7 @@ public class VehicleAddDialog extends JDialog {
     }
 
     public boolean hasVehicle() throws SQLException {
-        List<Vehicle> vehicules = serviceSQL.selectVehiculesByContact(contact);
+        List<Vehicle> vehicules = serviceSQL.selectVehiclesByContact(contact);
         return !vehicules.isEmpty();
     }
 }

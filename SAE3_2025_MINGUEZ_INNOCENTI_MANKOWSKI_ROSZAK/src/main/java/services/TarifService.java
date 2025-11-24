@@ -8,32 +8,32 @@ public class TarifService {
 		double montant = 0F;
 		
 		switch(zone) {
-        	case "Zone 1 - Centre-ville":
+        	case "Zone Centre Ville":
 			case "Jaune": {
 				montant = calculerTarifZoneJaune(dureeHeures);
 				break;
 			}
 			
-            case "Zone 2 - Faubourgs":
+            case "Zone Faubourgs":
 			case "Orange": {
                 montant = calculerTarifZoneOrange(dureeHeures);
                 break;
 			}
 		
-            case "Zone 3 - Faubourg Commerçant":
+            case "Zone Faubourg Commercant":
             case "Rouge": {
                 montant = calculerTarifZoneRouge(dureeHeures);
                 break;
             }
             
-            case "Zone 4 - Moyenne Durée":
+            case "Zone Moyenne Durée":
             case "Verte": {
                 montant = calculerTarifZoneVerte(dureeHeures);
                 break;
             }    
             
             case "Bleue":
-            case "Zone 5 - Gratuite": {
+            case "Zone Gratuite": {
                 montant = calculerTarifZoneBleue(dureeHeures);
                 break;
             }
@@ -136,23 +136,23 @@ public class TarifService {
      */
     public static double getDureeMaximale(String zone) {
         switch(zone) {
-        	case "Zone 1 - Centre-ville":
+        	case "Zone Centre Ville":
             case "Jaune":
                 return 2.5;
             
-            case "Zone 2 - Faubourgs":
+            case "Zone Faubourgs":
             case "Orange":
                 return 5.0;
             
-            case "Zone 3 - Faubourg Commerçant":
+            case "Zone Faubourg Commercant":
             case "Rouge":
                 return 3.0;
             
-            case "Zone 4 - Moyenne Durée":
+            case "Zone Moyenne Durée":
             case "Verte":
                 return 5.0;
             
-            case "Zone 5 - Gratuite":
+            case "Zone Gratuite":
             case "Bleue":
                 return 1.5;
                 

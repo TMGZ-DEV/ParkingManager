@@ -31,32 +31,28 @@ public class Profile extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private final ParkingManager parent;
     private final SQLService serviceSQL;
     private Contact contact;
 
     private JTextField txtLastName, txtFirstName, txtMail, txtPhone;
     private JTextField txtAdress, txtCP, txtCity;
     private JComboBox<String> cmbCountry;
-    private boolean isEditingProfile = false;
+    JScrollPane scrollPane = null;
 
-    private JButton btnSave, btnCancel, btnExit;
-
-    private JPanel vehiclesPanel, cardsPanel, transactionsPanel;
+    private JPanel vehiclesPanel;
     
     private JTable tblPayments, tblTransactions;
     private DefaultTableModel paymentsModel, transactionsModel;
 
     public Profile(ParkingManager parent, SQLService serviceSQL, Contact contact) {
-        this.parent = parent;
         this.serviceSQL = serviceSQL;
         this.contact = contact;
 
         setLayout(new BorderLayout());
 
-        JScrollPane scrollPane = new JScrollPane(buildMainPanel());
-        scrollPane.setBorder(null);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        this.scrollPane = new JScrollPane(buildMainPanel());
+        this.scrollPane.setBorder(null);
+        this.scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(scrollPane, BorderLayout.CENTER);
 
         
@@ -237,7 +233,6 @@ public class Profile extends JPanel {
 
         // Actions des boutons
         btnEdit.addActionListener(e -> {
-            isEditingProfile = true;
             setFieldsEditable(true);
             btnEdit.setVisible(false);
             btnSave.setVisible(true);
@@ -246,7 +241,6 @@ public class Profile extends JPanel {
         });
 
         btnCancel.addActionListener(e -> {
-            isEditingProfile = false;
             cancelEdit();
             setFieldsEditable(false);
             btnEdit.setVisible(true);
@@ -257,7 +251,6 @@ public class Profile extends JPanel {
 
         btnSave.addActionListener(e -> {
             if (saveProfile()) {
-                isEditingProfile = false;
                 setFieldsEditable(false);
                 btnEdit.setVisible(true);
                 btnSave.setVisible(false);
@@ -485,7 +478,7 @@ public class Profile extends JPanel {
         List<Vehicle> vehicles;
 
         try {
-            vehicles = this.serviceSQL.selectVehiculesByContact(this.contact); 
+            vehicles = this.serviceSQL.selectVehiclesByContact(this.contact); 
             if (vehicles.isEmpty()) {
                 JLabel emptyLabel = new JLabel("Aucun véhicule enregistré");
                 emptyLabel.setFont(new Font("Segoe UI", Font.ITALIC, 14));
@@ -620,7 +613,7 @@ public class Profile extends JPanel {
                 this.serviceSQL.deleteVehicle(vehicle);
 
                 if (wasDefault) {
-                    List<Vehicle> remainingVehicles = this.serviceSQL.selectVehiculesByContact(this.contact);
+                    List<Vehicle> remainingVehicles = this.serviceSQL.selectVehiclesByContact(this.contact);
                     
                     if (!remainingVehicles.isEmpty()) {
                         Vehicle newDefault = remainingVehicles.get(0);
@@ -880,15 +873,15 @@ public class Profile extends JPanel {
         paymentsModel.setRowCount(0);
 
         final String sqlQuery =
-            "SELECT IdMethodeCP, Marque, QuatreDerniers, MoisExpiration, AnneeExpiration, Status " +
-            "FROM MethodeCartePaiement " +
+            "SELECT IdCartePaiement, Marque, QuatreDerniers, MoisExpiration, AnneeExpiration, Status " +
+            "FROM CartePaiement " +
             "WHERE IdContact = ?;";
 
         try (PreparedStatement ps = this.serviceSQL.getConnectionDB().prepareStatement(sqlQuery)) {
             ps.setInt(1, this.contact.getIdContact());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    int id = rs.getInt("IdMethodeCP");
+                    int id = rs.getInt("IdCartePaiement");
                     String brand = rs.getString("Marque");
                     String last4 = rs.getString("QuatreDerniers");
                     int mm = rs.getInt("MoisExpiration");
@@ -914,7 +907,7 @@ public class Profile extends JPanel {
         final String sqlQuery =
             "SELECT t.MontantCentimes, t.Reference, t.DateTransaction " +
             "FROM Transaction t " +
-            "JOIN MethodeCartePaiement pm ON pm.IdMethodeCP = t.IdMethodeCP " +
+            "JOIN CartePaiement pm ON pm.IdCartePaiement = t.IdCartePaiement " +
             "WHERE pm.IdContact = ? " +
             "ORDER BY t.DateTransaction DESC";
 

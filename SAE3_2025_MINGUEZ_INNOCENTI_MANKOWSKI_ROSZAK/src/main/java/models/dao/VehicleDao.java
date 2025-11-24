@@ -7,13 +7,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import models.Contact;
 import models.Vehicle;
 import models.enums.VehicleType;
 
 public class VehicleDao {
 
 	
-	public List<Vehicle> selectVehiculesByContact(Connection con, int idContact) throws SQLException {
+	public List<Vehicle> selectVehiclesByContact(Connection con, Contact contact, int idContact) throws SQLException {
 	    
 		String sqlQuery = "SELECT Immat, Hauteur, TypeLabel, Defaut FROM Vehicule WHERE IdContact = ?";
 	    List<Vehicle> vehicles = new ArrayList<>();
@@ -27,13 +28,34 @@ public class VehicleDao {
 		        			resQuery.getString(1),
 		        			resQuery.getDouble(2),
 		        			this.getVTbyName(resQuery.getString(3)),
-		        			idContact,
+		        			contact,
 		        			resQuery.getInt(4));
 		        	vehicles.add(vehicle);
 		        }
 			}
 		}
         return vehicles;
+	}
+	
+	public Vehicle selectVehicleByImmat(Connection con, String immat, Contact contact) throws SQLException {
+		String sqlQuery = "SELECT Immat, Hauteur, TypeLabel, Defaut FROM Vehicule WHERE Immat = ?";
+	    Vehicle vehicle = null;
+		
+		try (PreparedStatement ps = con.prepareStatement(sqlQuery)) {
+			ps.setString(1, immat);
+			
+			try (ResultSet resQuery = ps.executeQuery()){
+				while (resQuery.next()) {			
+		        	vehicle = new Vehicle(
+		        			resQuery.getString(1),
+		        			resQuery.getDouble(2),
+		        			this.getVTbyName(resQuery.getString(3)),
+		        			contact,
+		        			resQuery.getInt(4));
+		        }
+			}
+		}
+        return vehicle;
 	}
 	
 	public VehicleType getVTbyName(String des) {
@@ -57,7 +79,7 @@ public class VehicleDao {
         }
 	}
 	
-	public void addVehicle(Connection con, Vehicle vehicle) throws SQLException {
+	public void insertVehicle(Connection con, Vehicle vehicle) throws SQLException {
 		final String sqlQuery = "INSERT INTO VEHICULE (Immat, Hauteur, TypeLabel, IdContact, Defaut)"
 				+ "VALUES (?, ?, ?, ?, ?)";
 		
@@ -65,7 +87,7 @@ public class VehicleDao {
             ps.setString(1, vehicle.getImmat());
             ps.setDouble(2, vehicle.getHeight());
             ps.setString(3, vehicle.getVehicleType().getDesignation());
-            ps.setInt(4, vehicle.getIdContact());
+            ps.setInt(4, vehicle.getIdContact().getIdContact());
             ps.setInt(5, vehicle.getDefault());
 
             ps.executeUpdate();
@@ -90,4 +112,5 @@ public class VehicleDao {
 	        ps.executeUpdate();
 	    }
 	}
+
 }
