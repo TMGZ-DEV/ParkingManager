@@ -1,15 +1,10 @@
 package views.log;
 
 import java.awt.*;
-import java.awt.event.ActionListener;
-import java.sql.SQLException;
 import javax.swing.*;
 
-import models.Contact;
-import services.ConnectionService;
+import controllers.LoginController;
 import services.SQLService;
-import views.NavigationMenu;
-import views.ParkingManager;
 import views.refactor.JButton;
 import views.refactor.JLabel;
 import views.refactor.JPasswordField;
@@ -18,6 +13,15 @@ import views.refactor.JTextField;
 @SuppressWarnings("serial")
 public class LoginView extends JPanel {
 
+	private JTextField mail;
+    private JPasswordField password;
+    private JLabel errorMail;
+    private JLabel errorPwd;
+    private JLabel forgotPwdLink;
+    
+    private JButton loginButton;
+    private JButton createAccButton;
+	
     public LoginView(SQLService serviceSQL) {
 
     	setPreferredSize(new Dimension(660, 580));
@@ -31,18 +35,23 @@ public class LoginView extends JPanel {
         add(title, BorderLayout.NORTH);
 
         // === FORMULAIRE DANS UNE "CARTE" ===
-        JPanel card = buildFormCard(serviceSQL);
+        JPanel card = buildFormCard();
         add(card, BorderLayout.CENTER);
 
         // === BOUTONS ===
-        JPanel buttonPanel = buildButtonPanel(serviceSQL, card);
+        JPanel buttonPanel = buildButtonPanel();
         add(buttonPanel, BorderLayout.SOUTH);
+        
+        LoginController controller = new LoginController(this, serviceSQL);
+        loginButton.addActionListener(controller);
+        createAccButton.addActionListener(controller);
+        forgotPwdLink.addMouseListener(controller.getForgotPasswordMouseListener());
     }
 
     // ==============================================================
     // === FORMULAIRE AVEC CADRE ===
     // ==============================================================
-    private JPanel buildFormCard(SQLService serviceSQL) {
+    private JPanel buildFormCard() {
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBackground(Color.WHITE);
 
@@ -53,15 +62,15 @@ public class LoginView extends JPanel {
         gbc.gridy = 0;
 
         // === CHAMPS ===
-        JTextField mail = new JTextField(0, 20);
-        JPasswordField password = new JPasswordField(0, 20);
+        mail = new JTextField(0, 20);
+        password = new JPasswordField(0, 20);
 
         addRow(formPanel, gbc, "Mail:", mail);
         addRow(formPanel, gbc, "Mot de Passe:", password);
 
         // === LABELS D’ERREUR ===
-        JLabel errorMail = new JLabel("Remplir le mail !", 14, Font.PLAIN, Color.RED);
-        JLabel errorPwd  = new JLabel("Remplir le mot de passe !", 14, Font.PLAIN, Color.RED);
+        errorMail = new JLabel("Remplir le mail !", 14, Font.PLAIN, Color.RED);
+        errorPwd  = new JLabel("Remplir le mot de passe !", 14, Font.PLAIN, Color.RED);
         errorMail.setVisible(false);
         errorPwd.setVisible(false);
 
@@ -71,31 +80,13 @@ public class LoginView extends JPanel {
         formPanel.add(errorPwd, gbc);
         gbc.gridy++;
         
-     // === LIEN MOT DE PASSE OUBLIÉ ===
-        JLabel forgotPwdLink = new JLabel("Mot de passe oublié ?", 16, Font.PLAIN, new Color(0, 0, 200));
+        // === LIEN MOT DE PASSE OUBLIÉ ===
+        forgotPwdLink = new JLabel("Mot de passe oublié ?", 16, Font.PLAIN, new Color(0, 0, 200));
         forgotPwdLink.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        forgotPwdLink.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseEntered(java.awt.event.MouseEvent e) {
-                forgotPwdLink.setForeground(new Color(255, 0, 0));
-            }
-
-            @Override
-            public void mouseExited(java.awt.event.MouseEvent e) {
-                forgotPwdLink.setForeground(new Color(0, 0, 200));
-            }
-
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
-                new ForgotPassword(serviceSQL);
-            }
-        });
-
         formPanel.add(forgotPwdLink, gbc);
         gbc.gridy++;
 
-
+        
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
 
@@ -131,71 +122,57 @@ public class LoginView extends JPanel {
     // ==============================================================
     // === BOUTONS EN DESSOUS DU CADRE ===
     // ==============================================================
-    private JPanel buildButtonPanel(SQLService serviceSQL, JPanel card) {
+    private JPanel buildButtonPanel() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 15));
         panel.setBackground(Color.WHITE);
 
-        JComponent[] fields = (JComponent[]) card.getClientProperty("fields");
-        JTextField mail = (JTextField) fields[0];
-        JPasswordField pwd = (JPasswordField) fields[1];
-        JLabel errorMail = (JLabel) fields[2];
-        JLabel errorPwd = (JLabel) fields[3];
-
         // === BOUTON LOGIN ===
-        ActionListener loginAction = buildLoginConnection(serviceSQL, mail, pwd, errorMail, errorPwd);
-        JButton login = new JButton("Se Connecter", 21, Font.PLAIN, loginAction, Color.GRAY, Color.WHITE);
-        login.setPreferredSize(new Dimension(180, 45)); 
+        loginButton = new JButton("Se Connecter", 21, Font.PLAIN, null, Color.GRAY, Color.WHITE);
+        loginButton.setPreferredSize(new Dimension(180, 45));
+        loginButton.setActionCommand("Login");
 
-     // === BOUTON CREATE ACCOUNT ===
-        ActionListener createAccAction = e -> NavigationMenu.switchTo(new RegisterView(serviceSQL), false);
-        JButton createAcc = new JButton("Créer un Compte", 21, Font.PLAIN, createAccAction,
+        // === BOUTON CREATE ACCOUNT ===
+        createAccButton = new JButton("Créer un Compte", 21, Font.PLAIN, null,
                 new Color(0, 0, 220), Color.WHITE);
-        createAcc.setPreferredSize(new Dimension(200, 45));
+        createAccButton.setPreferredSize(new Dimension(200, 45));
+        createAccButton.setActionCommand("Create Account");
 
-        panel.add(login);
-        panel.add(createAcc);
+        panel.add(loginButton);
+        panel.add(createAccButton);
         return panel;
 
     }
 
-    // ==============================================================
-    // === LOGIQUE DU LOGIN ===
-    // ==============================================================
-    private ActionListener buildLoginConnection(SQLService serviceSQL, JTextField mail, JPasswordField password,
-                                                JLabel errorMail, JLabel errorPwd) {
-        return e -> {
-            String identifiant = mail.getText().trim();
-            String pwd = new String(password.getPassword()).trim();
-
-            errorMail.setVisible(false);
-            errorPwd.setVisible(false);
-
-            boolean hasError = false;
-
-            if (identifiant.isEmpty()) { errorMail.setVisible(true); hasError = true; }
-            if (pwd.isEmpty()) { errorPwd.setVisible(true); hasError = true; }
-            if (hasError) return;
-
-            try {
-                if (ConnectionService.loginIsOk(serviceSQL, identifiant, pwd)) {
-                    Contact contact = serviceSQL.selectContactByMail(identifiant);
-                    ParkingManager frame = new ParkingManager(serviceSQL, contact);
-                    frame.setSize(1080, 720);
-                    frame.setVisible(true);
-                    closeWindow();
-                } else {
-                    JOptionPane.showMessageDialog(this, "Le compte n'existe pas !");
-                }
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-            }
-        };
+    public String getIdentifiant() {
+        return this.mail.getText().trim();
     }
 
-    // ==============================================================
-    // === OUTIL DE FERMETURE ===
-    // ==============================================================
-    private void closeWindow() {
+    public String getPassword() {
+        return new String(this.password.getPassword()).trim();
+    }
+
+    public void clearErrors() {
+    	this.errorMail.setVisible(false);
+    	this.errorPwd.setVisible(false);
+    }
+
+    public void showMailError(boolean visible) {
+    	this.errorMail.setVisible(visible);
+    }
+
+    public void showPasswordError(boolean visible) {
+    	this.errorPwd.setVisible(visible);
+    }
+
+    public void showMessage(String message) {
+        JOptionPane.showMessageDialog(this, message);
+    }
+
+    public JLabel getForgotPwdLink() {
+        return forgotPwdLink;
+    }
+
+    public void closeWindow() {
         Window window = SwingUtilities.getWindowAncestor(LoginView.this);
         if (window != null) window.dispose();
     }

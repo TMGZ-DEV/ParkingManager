@@ -5,10 +5,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.util.Date;
 import java.sql.SQLException;
-import java.util.List;
-
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -23,26 +20,20 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.border.EmptyBorder;
 
+import controllers.StationnementVoirieController;
 import models.Contact;
-import models.Park;
-import models.Vehicle;
 import services.SQLService;
-import services.TarifService;
 import views.ParkingManager;
 
 public class StationnementVoirie extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private final SQLService serviceSQL;
-    private final Contact contact;
     private final ParkingManager parent;
 
     private JComboBox<String> vehiculeCmbb;
     private JComboBox<String> zoneCmbb;
     private JSpinner dureeSpinner;
-    private double dureeEstimee;
-    private int duree;
 
     private JPanel recapPanel;
     private JLabel recapZoneLabel;
@@ -55,9 +46,7 @@ public class StationnementVoirie extends JPanel {
     private JScrollPane scrollPane;
 
     public StationnementVoirie(ParkingManager parent, SQLService serviceSQL, Contact contact) throws SQLException {
-        this.parent    = parent;
-        this.serviceSQL = serviceSQL;
-        this.contact    = contact;
+        this.parent = parent;
 
         setLayout(new BorderLayout(20, 20));
         setBorder(new EmptyBorder(30, 250, 30, 250));
@@ -70,11 +59,17 @@ public class StationnementVoirie extends JPanel {
 
         add(this.scrollPane, BorderLayout.CENTER);
 
-        // Pré-charge la liste des véhicules
-        loadVehicules();
+    	// === Contrôleur + listeners ===
+        StationnementVoirieController controller =
+                new StationnementVoirieController(this, parent, serviceSQL, contact);
+
+        vehiculeCmbb.addActionListener(controller);
+        zoneCmbb.addActionListener(controller);
+        dureeSpinner.addChangeListener(controller);
+        btnPaiement.addActionListener(controller);
     }
 
-    private JPanel buildFormPanel() throws SQLException {
+    private JPanel buildFormPanel() {
         JPanel formPanel = new JPanel();
         formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
         formPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -102,7 +97,6 @@ public class StationnementVoirie extends JPanel {
         vehiculeCmbb.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         vehiculeCmbb.setAlignmentX(Component.LEFT_ALIGNMENT);
         vehiculeCmbb.addItem("Sélectionnez un véhicule"); // placeholder
-        vehiculeCmbb.addActionListener(e -> verifierFormulaire());
         formPanel.add(vehiculeCmbb);
 
         formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
@@ -120,7 +114,6 @@ public class StationnementVoirie extends JPanel {
         zoneCmbb.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         zoneCmbb.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         zoneCmbb.setAlignmentX(Component.LEFT_ALIGNMENT);
-        zoneCmbb.addActionListener(e -> verifierFormulaire());
         formPanel.add(zoneCmbb);
 
         formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
@@ -133,7 +126,6 @@ public class StationnementVoirie extends JPanel {
         dureeSpinner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         dureeSpinner.setAlignmentX(Component.LEFT_ALIGNMENT);
         ((JSpinner.DefaultEditor) dureeSpinner.getEditor()).getTextField().setHorizontalAlignment(JTextField.LEFT);
-        dureeSpinner.addChangeListener(e -> verifierFormulaire());
         formPanel.add(dureeSpinner);
 
         formPanel.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -203,7 +195,6 @@ public class StationnementVoirie extends JPanel {
         btnPaiement.setMaximumSize(btnSize);
         btnPaiement.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        btnPaiement.addActionListener(e -> commencerStationnement());
         formPanel.add(btnPaiement);
 
         return formPanel;
@@ -217,148 +208,59 @@ public class StationnementVoirie extends JPanel {
         panel.add(Box.createRigidArea(new Dimension(0, 8)));
     }
 
-    private void verifierFormulaire() {
-        int vehIndex  = vehiculeCmbb.getSelectedIndex();
-        int zoneIndex = zoneCmbb.getSelectedIndex();
-
-        if (vehIndex <= 0 || zoneIndex == 0) {
-            setReady(false);
-            hideError();
-            return;
-        }
-
-        String zone  = String.valueOf(zoneCmbb.getSelectedItem());
-        dureeEstimee = (double) dureeSpinner.getValue();
-        
-        this.duree = (int) (dureeEstimee * 60);
-
-        // Validation métier via TarifService
-        if (!TarifService.isDureeValide(zone, dureeEstimee)) {
-            showError("Durée invalide : maximum autorisé pour cette zone = " +
-                      TarifService.getDureeMaximale(zone) + " heure(s).");
-            setReady(false);
-            return;
-        }
-
-        hideError();
-
-        try {
-            double prix = TarifService.calculerTarifVoirie(zone, dureeEstimee);
-
-            recapZoneLabel.setText("Zone : " + zone);
-            recapDureeLabel.setText(String.format("Durée : %.1f heure(s)", dureeEstimee));
-            recapPrixLabel.setText(String.format("Prix estimé : %.2f €", prix));
-            recapPrixLabel.setForeground(new Color(34, 139, 34));
-
-            setReady(true);
-
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                "Erreur lors du calcul du tarif : " + ex.getMessage(),
-                "Erreur",
-                JOptionPane.ERROR_MESSAGE);
-            setReady(false);
-        }
+    public JComboBox<String> getVehiculeCmbb() {
+        return vehiculeCmbb;
     }
 
-    private void setReady(boolean ok) {
-        if (recapPanel != null) recapPanel.setVisible(ok);
+    public JComboBox<String> getZoneCmbb() {
+        return zoneCmbb;
+    }
+
+    public JSpinner getDureeSpinner() {
+        return dureeSpinner;
+    }
+
+    public JButton getBtnPaiement() {
+        return btnPaiement;
+    }
+
+    public ParkingManager getParentFrame() {
+        return parent;
+    }
+
+    public void updateRecap(String zone, double dureeHeures, double prix) {
+        recapZoneLabel.setText("Zone : " + zone);
+        recapDureeLabel.setText(String.format("Durée : %.1f heure(s)", dureeHeures));
+        recapPrixLabel.setText(String.format("Prix estimé : %.2f €", prix));
+        recapPrixLabel.setForeground(new Color(34, 139, 34));
+        recapPanel.setVisible(true);
+    }
+
+    public void setReady(boolean ok) {
         if (btnPaiement != null) {
             btnPaiement.setEnabled(ok);
             btnPaiement.setBackground(ok ? new Color(45, 45, 48) : new Color(120, 120, 120));
         }
+        if (recapPanel != null) {
+            recapPanel.setVisible(ok);
+        }
     }
 
-    private void showError(String msg) {
+    public void showError(String msg) {
         if (dureeErrorLabel != null) {
             dureeErrorLabel.setText(msg);
             dureeErrorLabel.setVisible(true);
         }
     }
 
-    private void hideError() {
+    public void hideError() {
         if (dureeErrorLabel != null) {
             dureeErrorLabel.setText("");
             dureeErrorLabel.setVisible(false);
         }
     }
 
-    private void commencerStationnement() {
-    	try {
-	    	Park parkEnCours = this.serviceSQL.selectParkEnCours(this.contact);
-	    	
-			if (parkEnCours != null) {
-				JOptionPane.showMessageDialog(
-		                this,
-		                "Un stationnement est déjà en cours.\n" +
-		                "Veuillez terminer ce stationnement avant d'en commencer un nouveau.",
-		                "Stationnement déjà en cours",
-		                JOptionPane.WARNING_MESSAGE
-		            );
-				return;
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-			JOptionPane.showMessageDialog(
-		            this,
-		            "Erreur lors de la vérification du stationnement en cours : " + e.getMessage(),
-		            "Erreur",
-		            JOptionPane.ERROR_MESSAGE
-		        );
-		        return;
-		}
-    	
-        String zone = (String) zoneCmbb.getSelectedItem();
-        String vehicule = (String) vehiculeCmbb.getSelectedItem();
-        
-        if (zone == null || zone.equals("Sélectionnez une zone")) {
-            JOptionPane.showMessageDialog(this, 
-                "Veuillez sélectionner une zone.",
-                "Sélection requise", 
-                JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        Date arrivee = new Date();
-
-        try {
-            int idStationnement = this.serviceSQL.insertStationnementLocation(vehicule, arrivee, this.duree, 0,
-                this.serviceSQL.selectLocationByName(zone).getIdLocation());
-            
-            parent.showStationnementEnCoursButton();
-            
-            parent.getContentPane().add(
-                new StationnementEnCours(
-                    parent, 
-                    serviceSQL, 
-                    contact,
-                    "Stationnement en voirie", idStationnement,
-                    this.serviceSQL.selectVehicleByImmat(vehicule, contact), 
-                    this.serviceSQL.selectLocationByName(zone), 
-                    arrivee,
-                    this.duree
-                ), 
-                "StationnementEnCours"
-            );
-            
-            parent.showView("StationnementEnCours");
-            
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, 
-                "Erreur : " + ex.getMessage(),
-                "Erreur", 
-                JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void loadVehicules() throws SQLException {
-        vehiculeCmbb.removeAllItems();
-        vehiculeCmbb.addItem("Sélectionnez un véhicule");
-        List<Vehicle> vehicules = this.serviceSQL.selectVehiclesByContact(this.contact);
-        for (Vehicle v : vehicules) {
-            vehiculeCmbb.addItem(v.getImmat());
-        }
-        vehiculeCmbb.setSelectedIndex(0);
-        verifierFormulaire();
+    public void showMessage(String message, String title, int type) {
+        JOptionPane.showMessageDialog(this, message, title, type);
     }
 }

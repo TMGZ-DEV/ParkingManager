@@ -1,5 +1,6 @@
 package views;
 
+import controllers.MainController;
 import services.SQLService;
 
 public class Main {
@@ -8,7 +9,7 @@ public class Main {
 		
 		SQLService serviceSQL = new SQLService();
 		serviceSQL.connect();
-		NavigationMenu.initialize(serviceSQL);
+		MainController.initialize(serviceSQL);
 	}
 
 }

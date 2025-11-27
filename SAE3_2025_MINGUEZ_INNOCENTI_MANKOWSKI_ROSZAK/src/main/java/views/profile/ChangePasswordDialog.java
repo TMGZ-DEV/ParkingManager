@@ -6,8 +6,6 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.sql.SQLException;
-
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -20,8 +18,8 @@ import javax.swing.JPasswordField;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
+import controllers.ChangePasswordController;
 import models.Contact;
-import services.PasswordService;
 import services.SQLService;
 
 public class ChangePasswordDialog extends JDialog {
@@ -30,21 +28,27 @@ public class ChangePasswordDialog extends JDialog {
 	
 	private SQLService serviceSQL;
     private Contact contact;
-    private Profile parent;
     
     private JPasswordField txtCurrentPassword;
     private JPasswordField txtNewPassword;
     private JPasswordField txtConfirmPassword;
+    
+    private JButton btnChange;
+    private JButton btnCancel;
 
 	public ChangePasswordDialog(Profile profile, SQLService serviceSQL, Contact contact) {
 		super(SwingUtilities.getWindowAncestor(profile), "Changer le mot de passe", ModalityType.APPLICATION_MODAL);
-        this.parent = profile;
         this.serviceSQL = serviceSQL;
         this.contact = contact;
         
         loadContentPane();
         pack();
-        setLocationRelativeTo(parent);
+        setLocationRelativeTo(profile);
+        
+        ChangePasswordController controller =
+                new ChangePasswordController(this, serviceSQL, contact);
+
+        btnChange.addActionListener(controller);
 	}
 	
 	private void loadContentPane() {
@@ -92,22 +96,20 @@ public class ChangePasswordDialog extends JDialog {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 15));
         buttonPanel.setBackground(Color.WHITE);
         
-        JButton btnCancel = new JButton("Annuler");
+        btnCancel = new JButton("Annuler");
         btnCancel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         btnCancel.setPreferredSize(new Dimension(100, 40));
         btnCancel.setBackground(Color.WHITE);
         btnCancel.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1));
         btnCancel.setFocusPainted(false);
-        btnCancel.addActionListener(e -> dispose());
         
-        JButton btnChange = new JButton("Modifier");
+        btnChange = new JButton("Modifier");
         btnChange.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btnChange.setPreferredSize(new Dimension(110, 40));
         btnChange.setBackground(new Color(33, 150, 243));
         btnChange.setForeground(Color.WHITE);
         btnChange.setFocusPainted(false);
         btnChange.setBorderPainted(false);
-        btnChange.addActionListener(e -> changePassword());
         
         buttonPanel.add(btnCancel);
         buttonPanel.add(btnChange);
@@ -140,59 +142,38 @@ public class ChangePasswordDialog extends JDialog {
         panel.add(passwordField);
     }
     
-    private void changePassword() {
-        String currentPassword = new String(txtCurrentPassword.getPassword());
-        String newPassword = new String(txtNewPassword.getPassword());
-        String confirmPassword = new String(txtConfirmPassword.getPassword());
-        
-        // Validation
-        if (currentPassword.isEmpty() || newPassword.isEmpty() || confirmPassword.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                "Tous les champs sont requis.",
-                "Validation", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        // Vérifier que le mot de passe actuel est correct avec BCrypt
-        if (!PasswordService.verify(currentPassword, contact.getPasswordHash())) {
-            JOptionPane.showMessageDialog(this,
-                "Le mot de passe actuel est incorrect.",
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        // Vérifier que le nouveau mot de passe a au moins 8 caractères
-        if (newPassword.length() < 8) {
-            JOptionPane.showMessageDialog(this,
-                "Le nouveau mot de passe doit contenir au moins 8 caractères.",
-                "Validation", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        // Vérifier que les deux nouveaux mots de passe correspondent
-        if (!newPassword.equals(confirmPassword)) {
-            JOptionPane.showMessageDialog(this,
-                "Les nouveaux mots de passe ne correspondent pas.",
-                "Validation", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        // Mettre à jour le mot de passe avec BCrypt
-        try {
-            String newHash = PasswordService.hashPassword(newPassword);
-            serviceSQL.updatePasswordHashByMail(this.contact.getMail(), newHash);
-            
-            JOptionPane.showMessageDialog(this,
-                "Mot de passe modifié avec succès !",
-                "Succès", JOptionPane.INFORMATION_MESSAGE);
-            
-            dispose();
-            
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this,
-                "Erreur lors de la modification du mot de passe : " + ex.getMessage(),
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-        }
+    // Méthodes pour controlleur
+    
+    public JPasswordField getTxtCurrentPassword() {
+        return txtCurrentPassword;
+    }
+
+    public JPasswordField getTxtNewPassword() {
+        return txtNewPassword;
+    }
+
+    public JPasswordField getTxtConfirmPassword() {
+        return txtConfirmPassword;
+    }
+
+    public SQLService getServiceSQL() {
+        return serviceSQL;
+    }
+
+    public Contact getContact() {
+        return contact;
+    }
+
+    public void setContact(Contact contact) {
+        this.contact = contact;
+    }
+
+    public void showMessage(String message, String title, int type) {
+        JOptionPane.showMessageDialog(this, message, title, type);
+    }
+
+    public void closeDialog() {
+        dispose();
     }
 
 }

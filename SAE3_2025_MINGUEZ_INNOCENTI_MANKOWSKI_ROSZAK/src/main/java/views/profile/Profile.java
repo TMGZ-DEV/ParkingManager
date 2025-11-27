@@ -4,11 +4,11 @@ import views.ParkingManager;
 import services.SQLService;
 
 import models.Contact;
-import models.Vehicle;
-
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.DefaultTableModel;
+
+import controllers.ProfileController;
 
 import java.awt.BorderLayout;
 import java.awt.*;
@@ -17,34 +17,35 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
 
 public class Profile extends JPanel {
 
     private static final long serialVersionUID = 1L;
 
-    private final SQLService serviceSQL;
     private Contact contact;
 
+    // Champs profil
     private JTextField txtLastName, txtFirstName, txtMail, txtPhone;
     private JTextField txtAdress, txtCP, txtCity;
     private JComboBox<String> cmbCountry;
-    JScrollPane scrollPane = null;
 
-    private JPanel vehiclesPanel;
+    // Boutons compte
+    private JButton btnEdit;
+    private JButton btnSave;
+    private JButton btnCancel;
+    private JButton btnChangePassword;
     
+    // Vehicules
+    JScrollPane scrollPane = null;
+    private JPanel vehiclesPanel;
+    private JButton btnAddVehicle;
+    
+    // Paiements / transactions
     private JTable tblPayments, tblTransactions;
     private DefaultTableModel paymentsModel, transactionsModel;
+    private JButton btnAddCard, btnEditCard, btnDeleteCard, btnSwitchStatus;
 
     public Profile(ParkingManager parent, SQLService serviceSQL, Contact contact) {
-        this.serviceSQL = serviceSQL;
         this.contact = contact;
 
         setLayout(new BorderLayout());
@@ -52,11 +53,30 @@ public class Profile extends JPanel {
         this.scrollPane = new JScrollPane(buildMainPanel());
         this.scrollPane.setBorder(null);
         this.scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        this.scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
         add(scrollPane, BorderLayout.CENTER);
 
+        ProfileController controller = new ProfileController(this, serviceSQL, contact);
         
-        loadVehicles();
-        loadPaymentCardsAndTransact();
+        // Bouton Compte
+        btnEdit.addActionListener(controller);
+        btnSave.addActionListener(controller);
+        btnCancel.addActionListener(controller);
+        btnChangePassword.addActionListener(controller);
+        
+        // Bouton véhicules
+        btnAddVehicle.addActionListener(controller);
+        
+        // Bouton paiements
+        btnAddCard.addActionListener(controller);
+        btnEditCard.addActionListener(controller);
+        btnDeleteCard.addActionListener(controller);
+        btnSwitchStatus.addActionListener(controller);
+        
+        // Sélection de la table paiements
+        tblPayments.getSelectionModel().addListSelectionListener(controller);
+        
+        controller.init();
     }
 
     private JPanel buildMainPanel() {
@@ -74,7 +94,6 @@ public class Profile extends JPanel {
 
         // Section Cartes et Transactions
         mainPanel.add(buildPaymentAndTransactionsSection());
-
 
         return mainPanel;
     }
@@ -113,7 +132,7 @@ public class Profile extends JPanel {
         // Boutons Modifier / Enregistrer / Annuler
         JPanel buttonContainer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
 
-        JButton btnEdit = new JButton("Modifier");
+        btnEdit = new JButton("Modifier");
         btnEdit.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btnEdit.setBackground(new Color(33, 150, 243));
         btnEdit.setFocusPainted(false);
@@ -121,7 +140,7 @@ public class Profile extends JPanel {
         btnEdit.setPreferredSize(new Dimension(130, 40));
         btnEdit.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        JButton btnSave = new JButton("Enregistrer");
+        btnSave = new JButton("Enregistrer");
         btnSave.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btnSave.setBackground(new Color(76, 175, 80));
         btnSave.setFocusPainted(false);
@@ -130,7 +149,7 @@ public class Profile extends JPanel {
         btnSave.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnSave.setVisible(false);
 
-        JButton btnCancel = new JButton("Annuler");
+        btnCancel = new JButton("Annuler");
         btnCancel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         btnCancel.setBackground(Color.WHITE);
         btnCancel.setForeground(Color.BLACK);
@@ -140,7 +159,7 @@ public class Profile extends JPanel {
         btnCancel.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnCancel.setVisible(false);
 
-        JButton btnChangePassword = new JButton("Mot de passe");
+        btnChangePassword = new JButton("Mot de passe");
         btnChangePassword.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         btnChangePassword.setBackground(Color.WHITE);
         btnChangePassword.setForeground(Color.BLACK);
@@ -230,190 +249,7 @@ public class Profile extends JPanel {
 
         section.add(infoPanel);
 
-        // Actions des boutons
-        btnEdit.addActionListener(e -> {
-            setFieldsEditable(true);
-            btnEdit.setVisible(false);
-            btnSave.setVisible(true);
-            btnCancel.setVisible(true);
-            btnChangePassword.setVisible(false);
-        });
-
-        btnCancel.addActionListener(e -> {
-            cancelEdit();
-            setFieldsEditable(false);
-            btnEdit.setVisible(true);
-            btnSave.setVisible(false);
-            btnCancel.setVisible(false);
-            btnChangePassword.setVisible(true);
-        });
-
-        btnSave.addActionListener(e -> {
-            if (saveProfile()) {
-                setFieldsEditable(false);
-                btnEdit.setVisible(true);
-                btnSave.setVisible(false);
-                btnCancel.setVisible(false);
-                btnChangePassword.setVisible(true);
-            }
-        });
-
-        btnChangePassword.addActionListener(e -> openChangePasswordDialog());
-
         return section;
-    }
-    
-    private JTextField createStyledTextField(String text) {
-        JTextField textField = new JTextField(text);
-        textField.setFont(new Font("Segoe UI", Font.PLAIN, 15));
-        textField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
-                new EmptyBorder(8, 12, 8, 12)
-            ));
-        return textField;
-    }
-
-    private JPanel createFieldPanel(String labelText, JComponent component) {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-
-        JLabel label = new JLabel(labelText);
-        label.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        label.setForeground(new Color(100, 100, 100));
-        label.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panel.add(label);
-
-        panel.add(Box.createRigidArea(new Dimension(0, 8)));
-
-        component.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        component.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panel.add(component);
-
-        return panel;
-    }
-
-    private void setFieldsEditable(boolean editable) {
-    	this.txtFirstName.setEnabled(editable);
-    	this.txtLastName.setEnabled(editable);
-    	this.txtPhone.setEnabled(editable);
-    	this.txtMail.setEnabled(editable);
-    	this.txtAdress.setEnabled(editable);
-    	this.txtCP.setEnabled(editable);
-    	this.txtCity.setEnabled(editable);
-    	this.cmbCountry.setEnabled(editable);
-
-        // Changer la couleur de fond
-        Color bgColor = editable ? Color.WHITE : new Color(250, 250, 250);
-        this.txtFirstName.setBackground(bgColor);
-        this.txtLastName.setBackground(bgColor);
-        this.txtPhone.setBackground(bgColor);
-        this.txtMail.setBackground(bgColor);
-        this.txtAdress.setBackground(bgColor);
-        this.txtCP.setBackground(bgColor);
-        this.txtCity.setBackground(bgColor);
-    }
-
-    private void cancelEdit() {
-    	this.txtFirstName.setText(contact.getFirstName());
-    	this.txtLastName.setText(contact.getLastName());
-    	this.txtPhone.setText(contact.getPhone());
-    	this.txtMail.setText(contact.getMail());
-    	this.txtAdress.setText(contact.getAdress());
-    	this.txtCP.setText(contact.getPostalCode());
-    	this.txtCity.setText(contact.getCity());
-        buildSelectCountry();
-    }
-
-    private boolean saveProfile() {
-        try {
-            // Validation
-            String firstName = this.txtFirstName.getText().trim();
-            String lastName = this.txtLastName.getText().trim();
-            String phone = this.txtPhone.getText().trim();
-            String mail = this.txtMail.getText().trim();
-            String adress = this.txtAdress.getText().trim();
-            String postalCode = this.txtCP.getText().trim();
-            String city = this.txtCity.getText().trim();
-            String country = String.valueOf(this.cmbCountry.getSelectedItem());
-
-            if (firstName.isEmpty()) {
-                throw new IllegalArgumentException("Le prénom est requis.");
-            }
-            if (lastName.isEmpty()) {
-                throw new IllegalArgumentException("Le nom est requis.");
-            }
-            if (!isValidEmail(mail)) {
-                throw new IllegalArgumentException("L'email est invalide.");
-            }
-            if (!phone.isEmpty() && !isValidPhone(phone)) {
-                throw new IllegalArgumentException("Le numéro de téléphone est invalide.");
-            }
-            if (!postalCode.isEmpty() && !isValidPostalCode(postalCode)) {
-                throw new IllegalArgumentException("Le code postal est invalide.");
-            }
-
-            // Mise à jour du contact
-            Contact updatedContact = new Contact(
-                contact.getIdContact(),
-                firstName, lastName, phone, mail,
-                contact.getPasswordHash(),
-                adress, postalCode, city, country
-            );
-
-            serviceSQL.updateContact(updatedContact);
-            this.contact = updatedContact;
-
-            JOptionPane.showMessageDialog(this,
-                "Profil enregistré avec succès !",
-                "Succès", JOptionPane.INFORMATION_MESSAGE);
-
-            return true;
-
-        } catch (IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this,
-                ex.getMessage(),
-                "Erreur de validation", JOptionPane.WARNING_MESSAGE);
-            return false;
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                "Erreur lors de l'enregistrement : " + ex.getMessage(),
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-            return false;
-        }
-    }
-
-    private void openChangePasswordDialog() {
-        ChangePasswordDialog dialog = new ChangePasswordDialog(this, serviceSQL, contact);
-        dialog.setVisible(true);
-    }
-
-    private boolean isValidEmail(String email) {
-        return email != null && email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
-    }
-
-    private boolean isValidPhone(String phone) {
-        return phone != null && phone.matches("^[0-9+ ()-]{6,20}$");
-    }
-
-    private boolean isValidPostalCode(String postalCode) {
-        return postalCode != null && postalCode.matches("^\\d{5}$");
-    }
-
-    private void buildSelectCountry() {
-        if (contact.getCountry() != null && !contact.getCountry().isEmpty()) {
-            String userCountry = contact.getCountry().trim();
-            boolean found = false;
-            for (int i = 0; i < cmbCountry.getItemCount(); i++) {
-                if (cmbCountry.getItemAt(i).equalsIgnoreCase(userCountry)) {
-                    cmbCountry.setSelectedIndex(i);
-                    found = true;
-                    break;
-                }
-            }
-            if (!found) cmbCountry.setSelectedItem("Other");
-        } else {
-            cmbCountry.setSelectedIndex(0);
-        }
     }
     
     private JPanel buildVehiclesSection() {
@@ -446,7 +282,7 @@ public class Profile extends JPanel {
         leftPanel.add(subtitleLabel);
 
         // Bouton Ajouter à droite
-        JButton btnAddVehicle = new JButton("+ Ajouter un véhicule");
+        btnAddVehicle = new JButton("+ Ajouter un véhicule");
         btnAddVehicle.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btnAddVehicle.setBackground(Color.BLACK);
         btnAddVehicle.setForeground(Color.WHITE);
@@ -454,7 +290,6 @@ public class Profile extends JPanel {
         btnAddVehicle.setBorderPainted(false);
         btnAddVehicle.setPreferredSize(new Dimension(200, 45));
         btnAddVehicle.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnAddVehicle.addActionListener(e -> openAddVehicleDialog());
 
         headerPanel.add(leftPanel, BorderLayout.WEST);
         headerPanel.add(btnAddVehicle, BorderLayout.EAST);
@@ -470,180 +305,6 @@ public class Profile extends JPanel {
         section.add(vehiclesPanel);
 
         return section;
-    }
-    
-    private void loadVehicles() {
-        vehiclesPanel.removeAll();
-        List<Vehicle> vehicles;
-
-        try {
-            vehicles = this.serviceSQL.selectVehiclesByContact(this.contact); 
-            if (vehicles.isEmpty()) {
-                JLabel emptyLabel = new JLabel("Aucun véhicule enregistré");
-                emptyLabel.setFont(new Font("Segoe UI", Font.ITALIC, 14));
-                emptyLabel.setForeground(new Color(150, 150, 150));
-                emptyLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-                vehiclesPanel.add(emptyLabel);
-            } else {
-                for (Vehicle vehicle : vehicles) {
-                    vehiclesPanel.add(createVehicleCard(vehicle));
-                    vehiclesPanel.add(Box.createRigidArea(new Dimension(0, 15)));
-                }
-            }
-
-            vehiclesPanel.revalidate();
-            vehiclesPanel.repaint();
-
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this,
-                "Erreur lors du chargement des véhicules : " + ex.getMessage(),
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-    
-    private JPanel createVehicleCard(Vehicle vehicle) {
-        JPanel card = new JPanel(new BorderLayout(15, 0));
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(230, 230, 230), 1, true),
-                new EmptyBorder(15, 20, 15, 20) 
-            ));
-        card.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
-        card.setBackground(Color.WHITE);
-
-        // Informations véhicule
-        JPanel infoPanel = new JPanel();
-        infoPanel.setLayout(new BoxLayout(infoPanel, BoxLayout.Y_AXIS));
-        infoPanel.setBackground(Color.WHITE);
-        
-        // Plaque d'immatriculation
-        JPanel platePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-
-        JLabel plateLabel = new JLabel(vehicle.getImmat());
-        plateLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        platePanel.add(plateLabel);
-        platePanel.setBackground(Color.WHITE);
-        
-        platePanel.add(Box.createRigidArea(new Dimension(15, 0)));
-        
-        // Bouton pour changer véhicule Par Défaut
-        if (vehicle.isDefault()) {
-            JLabel defaultBadge = new JLabel("Par défaut");
-            defaultBadge.setFont(new Font("Segoe UI", Font.BOLD, 12));
-            defaultBadge.setForeground(new Color(33, 150, 243));
-            defaultBadge.setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(new Color(33, 150, 243), 1, true),
-                new EmptyBorder(2, 8, 2, 8)
-            ));
-            platePanel.add(defaultBadge);
-        } else {
-            JButton btnMakeDefault = new JButton("Définir par défaut");
-            btnMakeDefault.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-            btnMakeDefault.setForeground(new Color(100, 100, 100)); 
-            btnMakeDefault.setBackground(new Color(245, 245, 245));
-            btnMakeDefault.setFocusPainted(false);
-            btnMakeDefault.setBorder(BorderFactory.createCompoundBorder(
-                 new LineBorder(new Color(200, 200, 200), 1, true),
-                 new EmptyBorder(2, 8, 2, 8)
-            ));
-            btnMakeDefault.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            
-            btnMakeDefault.addMouseListener(new java.awt.event.MouseAdapter() {
-                public void mouseEntered(java.awt.event.MouseEvent evt) {
-                    btnMakeDefault.setForeground(new Color(33, 150, 243));
-                    btnMakeDefault.setBorder(new LineBorder(new Color(33, 150, 243), 1, true));
-                }
-                public void mouseExited(java.awt.event.MouseEvent evt) {
-                    btnMakeDefault.setForeground(new Color(100, 100, 100));
-                    btnMakeDefault.setBorder(new LineBorder(new Color(200, 200, 200), 1, true));
-                }
-            });
-            btnMakeDefault.addActionListener(e -> changeDefaultVehicle(vehicle));
-            
-            platePanel.add(btnMakeDefault);
-        }
-        
-        infoPanel.add(platePanel);
-        infoPanel.add(Box.createRigidArea(new Dimension(0, 5)));
-        
-
-        // Hauteur et type
-        JLabel detailsLabel = new JLabel(
-            "Hauteur : " + vehicle.getHeight() + "m | Type : " + vehicle.getVehicleType().getDesignation());
-        detailsLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        detailsLabel.setForeground(new Color(120, 120, 120));
-        infoPanel.add(detailsLabel);
-
-        card.add(infoPanel, BorderLayout.CENTER);
-
-        // Bouton supprimer
-        JButton btnDelete = new JButton("Supprimer");
-        btnDelete.setFont(new Font("Segoe UI", Font.PLAIN, 20));
-        btnDelete.setForeground(new Color(244, 67, 54));
-        btnDelete.setBackground(Color.WHITE);
-        btnDelete.setFocusPainted(false);
-        btnDelete.setBorderPainted(false);
-        btnDelete.setContentAreaFilled(false);
-        btnDelete.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnDelete.setToolTipText("Supprimer ce véhicule");
-        btnDelete.addActionListener(e -> deleteVehicle(vehicle));
-
-        card.add(btnDelete, BorderLayout.EAST);
-
-        return card;
-    }
-    
-    private void openAddVehicleDialog() {
-        VehicleAddDialog dialog = new VehicleAddDialog(this, serviceSQL, contact);
-        dialog.setVisible(true);
-        
-        loadVehicles();
-    }
-    
-    private void deleteVehicle(Vehicle vehicle) {
-        int confirm = JOptionPane.showConfirmDialog(this,
-            "Êtes-vous sûr de vouloir supprimer le véhicule " + vehicle.getImmat() + " ?",
-            "Confirmation", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-
-        if (confirm == JOptionPane.YES_OPTION) {
-            try {
-                boolean wasDefault = vehicle.isDefault();
-
-                this.serviceSQL.deleteVehicle(vehicle);
-
-                if (wasDefault) {
-                    List<Vehicle> remainingVehicles = this.serviceSQL.selectVehiclesByContact(this.contact);
-                    
-                    if (!remainingVehicles.isEmpty()) {
-                        Vehicle newDefault = remainingVehicles.get(0);
-                        newDefault.setDefault(true);
-
-                        this.serviceSQL.updateVehicle(newDefault); 
-                    }
-                }
-
-                loadVehicles();
-                JOptionPane.showMessageDialog(this, "Véhicule supprimé avec succès.");
-                
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this,
-                    "Erreur lors de la suppression : " + ex.getMessage(),
-                    "Erreur", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-    }
-    
-    private void changeDefaultVehicle(Vehicle newDefault) {
-        try {
-            this.serviceSQL.setVehicleAsDefault(newDefault);
-            
-            loadVehicles();
-            
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, 
-                "Erreur lors du changement de véhicule par défaut : " + ex.getMessage(),
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-        }
     }
     
     private JPanel buildPaymentAndTransactionsSection() {
@@ -668,7 +329,6 @@ public class Profile extends JPanel {
 
         // Tab 1: Moyens de paiement
         JPanel paymentPanel = new JPanel(new BorderLayout(10, 10));
-        //paymentPanel.setBackground(Color.WHITE);
         paymentPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
 
         paymentsModel = new DefaultTableModel(
@@ -686,7 +346,6 @@ public class Profile extends JPanel {
         tblPayments.setRowHeight(35);
         tblPayments.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblPayments.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
-        //tblPayments.getTableHeader().setBackground(new Color(245, 245, 245));
 
         // Masquer la colonne ID
         tblPayments.getColumnModel().getColumn(0).setMinWidth(0);
@@ -699,20 +358,23 @@ public class Profile extends JPanel {
 
         // Boutons pour les moyens de paiement
         JPanel paymentButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        //paymentButtons.setBackground(Color.WHITE);
 
-        JButton btnAddCard = new JButton("Ajouter");
+        btnAddCard = new JButton("Ajouter");
+        btnAddCard.setActionCommand("Ajouter Carte");
         styleButton(btnAddCard, new Color(76, 175, 80), Color.WHITE);
         
-        JButton btnEditCard = new JButton("Modifier");
+        btnEditCard = new JButton("Modifier");
+        btnEditCard.setActionCommand("Modifier Carte");
         styleButton(btnEditCard, new Color(33, 150, 243), Color.WHITE);
         btnEditCard.setEnabled(false);
         
-        JButton btnDeleteCard = new JButton("Supprimer");
+        btnDeleteCard = new JButton("Supprimer");
+        btnDeleteCard.setActionCommand("Supprimer Carte ");
         styleButton(btnDeleteCard, new Color(244, 67, 54), Color.WHITE);
         btnDeleteCard.setEnabled(false);
         
-        JButton btnSwitchStatus = new JButton("Activer/Désactiver");
+        btnSwitchStatus = new JButton("Activer/Désactiver");
+        btnSwitchStatus.setActionCommand("Switch Statut");
         styleButton(btnSwitchStatus, new Color(255, 152, 0), Color.WHITE);
         btnSwitchStatus.setEnabled(false);
 
@@ -722,111 +384,12 @@ public class Profile extends JPanel {
         paymentButtons.add(btnSwitchStatus);
 
         paymentPanel.add(paymentButtons, BorderLayout.NORTH);
-
-        // Événements de sélection
-        tblPayments.getSelectionModel().addListSelectionListener(e -> {
-            boolean hasSel = tblPayments.getSelectedRow() != -1;
-            btnEditCard.setEnabled(hasSel);
-            btnDeleteCard.setEnabled(hasSel);
-            btnSwitchStatus.setEnabled(hasSel);
-        });
-
-        // Action : Ajouter
-        btnAddCard.addActionListener(e -> {
-            PaymentMethodAddDialog dlg = new PaymentMethodAddDialog(this, this.contact, this.serviceSQL);
-            dlg.addWindowListener(new WindowAdapter() {
-                @Override
-                public void windowClosed(WindowEvent e) {
-                    if (dlg.isSaved()) loadTableCard();
-                }
-            });
-            dlg.setVisible(true);
-        });
-
-        // Action : Modifier
-        btnEditCard.addActionListener(e -> {
-            int row = tblPayments.getSelectedRow();
-            if (row == -1) return;
-            int modelRow = tblPayments.convertRowIndexToModel(row);
-
-            int id = (int) paymentsModel.getValueAt(modelRow, 0);
-            String brand = String.valueOf(paymentsModel.getValueAt(modelRow, 1));
-            String maskedNumber = String.valueOf(paymentsModel.getValueAt(modelRow, 2));
-            String exp = String.valueOf(paymentsModel.getValueAt(modelRow, 3));
-            String status = String.valueOf(paymentsModel.getValueAt(modelRow, 4));
-
-            int mm = 1, yy = 2099;
-            try {
-                String[] parts = exp.split("/");
-                mm = Integer.parseInt(parts[0]);
-                yy = Integer.parseInt(parts[1]);
-            } catch (Exception ignore) {}
-
-            PaymentMethodEditDialog dlg = new PaymentMethodEditDialog(this, this.serviceSQL, id, brand, maskedNumber, mm, yy, status);
-            dlg.addWindowListener(new WindowAdapter() {
-                @Override
-                public void windowClosed(WindowEvent e) {
-                    if (dlg.isSaved()) loadTableCard();
-                }
-            });
-            dlg.setVisible(true);
-        });
-
-        // Action : Supprimer
-        btnDeleteCard.addActionListener(e -> {
-            int row = tblPayments.getSelectedRow();
-            if (row == -1) return;
-            int modelRow = tblPayments.convertRowIndexToModel(row);
-            int id = (int) paymentsModel.getValueAt(modelRow, 0);
-
-            int confirm = JOptionPane.showConfirmDialog(
-                this, "Supprimer ce moyen de paiement ?", "Confirmation",
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE
-            );
-            if (confirm != JOptionPane.YES_OPTION) return;
-
-            try {
-                this.serviceSQL.deletePaymentMethod(id);
-                loadTableCard();
-                JOptionPane.showMessageDialog(this, "Moyen de paiement supprimé.");
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this, "Suppression échouée : " + ex.getMessage(),
-                    "Erreur", JOptionPane.ERROR_MESSAGE);
-            }
-        });
-
-        // Action : Activer/Désactiver
-        btnSwitchStatus.addActionListener(e -> {
-            int row = tblPayments.getSelectedRow();
-            if (row == -1) return;
-            int modelRow = tblPayments.convertRowIndexToModel(row);
-            int id = (int) paymentsModel.getValueAt(modelRow, 0);
-
-            String exp = String.valueOf(paymentsModel.getValueAt(modelRow, 3));
-            String status = String.valueOf(paymentsModel.getValueAt(modelRow, 4));
-
-            status = status.equals("ACTIVE") ? "DISABLED" : "ACTIVE";
-
-            int mm = 1, yy = 2099;
-            try {
-                String[] parts = exp.split("/");
-                mm = Integer.parseInt(parts[0]);
-                yy = Integer.parseInt(parts[1]);
-            } catch (Exception ignore) {}
-
-            try {
-                this.serviceSQL.updatePaymentCard(id, mm, yy, status);
-                loadTableCard();
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-            }
-        });
-
+        
         tabbedPane.addTab("Moyens de paiement", paymentPanel);
+
 
         // Tab 2: Transactions
         JPanel transactionsPanel = new JPanel(new BorderLayout(10, 10));
-        //transactionsPanel.setBackground(Color.WHITE);
         transactionsPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
 
         transactionsModel = new DefaultTableModel(
@@ -856,7 +419,87 @@ public class Profile extends JPanel {
 
         return section;
     }
+    
+    // Méthodes utiles
+    
+    private JTextField createStyledTextField(String text) {
+        JTextField textField = new JTextField(text);
+        textField.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        textField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
+                new EmptyBorder(8, 12, 8, 12)
+            ));
+        return textField;
+    }
 
+    private JPanel createFieldPanel(String labelText, JComponent component) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        JLabel label = new JLabel(labelText);
+        label.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        label.setForeground(new Color(100, 100, 100));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(label);
+
+        panel.add(Box.createRigidArea(new Dimension(0, 8)));
+
+        component.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        component.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(component);
+
+        return panel;
+    }
+
+    public void setFieldsEditable(boolean editable) {
+    	this.txtFirstName.setEnabled(editable);
+    	this.txtLastName.setEnabled(editable);
+    	this.txtPhone.setEnabled(editable);
+    	this.txtMail.setEnabled(editable);
+    	this.txtAdress.setEnabled(editable);
+    	this.txtCP.setEnabled(editable);
+    	this.txtCity.setEnabled(editable);
+    	this.cmbCountry.setEnabled(editable);
+
+        // Changer la couleur de fond
+        Color bgColor = editable ? Color.WHITE : new Color(250, 250, 250);
+        this.txtFirstName.setBackground(bgColor);
+        this.txtLastName.setBackground(bgColor);
+        this.txtPhone.setBackground(bgColor);
+        this.txtMail.setBackground(bgColor);
+        this.txtAdress.setBackground(bgColor);
+        this.txtCP.setBackground(bgColor);
+        this.txtCity.setBackground(bgColor);
+    }
+
+    public void cancelEdit() {
+    	this.txtFirstName.setText(contact.getFirstName());
+    	this.txtLastName.setText(contact.getLastName());
+    	this.txtPhone.setText(contact.getPhone());
+    	this.txtMail.setText(contact.getMail());
+    	this.txtAdress.setText(contact.getAdress());
+    	this.txtCP.setText(contact.getPostalCode());
+    	this.txtCity.setText(contact.getCity());
+        buildSelectCountry();
+    }
+    
+    public void buildSelectCountry() {
+        if (contact.getCountry() != null && !contact.getCountry().isEmpty()) {
+            String userCountry = contact.getCountry().trim();
+            boolean found = false;
+            for (int i = 0; i < cmbCountry.getItemCount(); i++) {
+                if (cmbCountry.getItemAt(i).equalsIgnoreCase(userCountry)) {
+                    cmbCountry.setSelectedIndex(i);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) cmbCountry.setSelectedItem("Other");
+        } else {
+            cmbCountry.setSelectedIndex(0);
+        }
+    }
+    
     private void styleButton(JButton button, Color bgColor, Color fgColor) {
         button.setFont(new Font("Segoe UI", Font.BOLD, 13));
         button.setBackground(bgColor);
@@ -867,73 +510,44 @@ public class Profile extends JPanel {
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
     
-    private void loadTableCard() {
-        if (paymentsModel == null) return;
-        paymentsModel.setRowCount(0);
+    // Méthodes pour controleur
 
-        final String sqlQuery =
-            "SELECT IdCartePaiement, Marque, QuatreDerniers, MoisExpiration, AnneeExpiration, Status " +
-            "FROM CartePaiement " +
-            "WHERE IdContact = ?;";
-
-        try (PreparedStatement ps = this.serviceSQL.getConnectionDB().prepareStatement(sqlQuery)) {
-            ps.setInt(1, this.contact.getIdContact());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int id = rs.getInt("IdCartePaiement");
-                    String brand = rs.getString("Marque");
-                    String last4 = rs.getString("QuatreDerniers");
-                    int mm = rs.getInt("MoisExpiration");
-                    int yy = rs.getInt("AnneeExpiration");
-                    String st = rs.getString("Status");
-                    String masked = "**** **** **** " + last4;
-                    String exp = String.format("%02d/%d", mm, yy);
-
-                    paymentsModel.addRow(new Object[] { id, brand, masked, exp, st });
-                }
-            }
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Chargement cartes impossible : " + ex.getMessage());
-        }
-        
-    }
-    
-    private void loadTableTransac() {
-        if (transactionsModel == null) return;
-        transactionsModel.setRowCount(0);
-
-        final String sqlQuery =
-            "SELECT t.MontantCentimes, t.Reference, t.DateTransaction " +
-            "FROM Transaction t " +
-            "JOIN CartePaiement pm ON pm.IdCartePaiement = t.IdCartePaiement " +
-            "WHERE pm.IdContact = ? " +
-            "ORDER BY t.DateTransaction DESC";
-
-        try (PreparedStatement ps = serviceSQL.getConnectionDB().prepareStatement(sqlQuery)) {
-            ps.setInt(1, this.contact.getIdContact());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Timestamp ts = rs.getTimestamp("DateTransaction");
-                    int amountCents = rs.getInt("MontantCentimes");
-                    String reference = rs.getString("Reference");
-
-                    String dateStr = (ts == null) ? "" :
-                        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-                            .format(ts.toLocalDateTime());
-                    String amountStr = String.format("%.2f", amountCents / 100.0);
-
-                    transactionsModel.addRow(new Object[] { dateStr, amountStr, reference });
-                }
-            }
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Chargement transactions impossible : " + ex.getMessage());
-        }
+    public Contact getContact() {
+        return contact;
     }
 
-    private void loadPaymentCardsAndTransact() {
-        loadTableCard();
-        loadTableTransac();
+    public void setContact(Contact contact) {
+        this.contact = contact;
+    }
+
+    public JTextField getTxtLastName() { return txtLastName; }
+    public JTextField getTxtFirstName() { return txtFirstName; }
+    public JTextField getTxtMail() { return txtMail; }
+    public JTextField getTxtPhone() { return txtPhone; }
+    public JTextField getTxtAdress() { return txtAdress; }
+    public JTextField getTxtCP() { return txtCP; }
+    public JTextField getTxtCity() { return txtCity; }
+    public JComboBox<String> getCmbCountry() { return cmbCountry; }
+
+    public JButton getBtnEdit() { return btnEdit; }
+    public JButton getBtnSave() { return btnSave; }
+    public JButton getBtnCancel() { return btnCancel; }
+    public JButton getBtnChangePassword() { return btnChangePassword; }
+
+    public JPanel getVehiclesPanel() { return vehiclesPanel; }
+    public JButton getBtnAddVehicle() { return btnAddVehicle; }
+
+    public JTable getTblPayments() { return tblPayments; }
+    public DefaultTableModel getPaymentsModel() { return paymentsModel; }
+    public JTable getTblTransactions() { return tblTransactions; }
+    public DefaultTableModel getTransactionsModel() { return transactionsModel; }
+
+    public JButton getBtnAddCard() { return btnAddCard; }
+    public JButton getBtnEditCard() { return btnEditCard; }
+    public JButton getBtnDeleteCard() { return btnDeleteCard; }
+    public JButton getBtnSwitchStatus() { return btnSwitchStatus; }
+
+    public void showMessage(String message, String title, int type) {
+        JOptionPane.showMessageDialog(this, message, title, type);
     }
 }

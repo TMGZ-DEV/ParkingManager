@@ -284,15 +284,11 @@ public class PaiementPanel extends JPanel {
     }
     
     private void retourStationnement() {
-        try {
-            if (typeStationnement.contains("voirie")) {
-            	this.parent.showView("StationnementVoirie");
-            } else {
-            	this.parent.showView("StationnementParking");
-            }
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-        }
+        if (typeStationnement.contains("voirie")) {
+			this.parent.showView("StationnementVoirie");
+		} else {
+			this.parent.showView("StationnementParking");
+		}
     }
     
     private void confirmerPaiement() {

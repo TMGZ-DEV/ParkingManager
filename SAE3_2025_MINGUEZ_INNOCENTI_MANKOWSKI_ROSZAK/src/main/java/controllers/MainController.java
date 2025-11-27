@@ -1,18 +1,22 @@
-package views;
+package controllers;
 
 import java.awt.Dimension;
 import java.awt.Toolkit;
+
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import services.SQLService;
 import views.log.RegisterView;
 
-public class NavigationMenu {
-
-    private static JFrame frame;
-
-    // ==============================================================
+public class MainController {
+	
+	private static JFrame frame;
+	
+	public MainController() {
+	}
+	
+	// ==============================================================
     // === INITIALISATION DE LA FENÊTRE PRINCIPALE ===
     // ==============================================================
     public static void initialize(SQLService serviceSQL) {
@@ -34,7 +38,7 @@ public class NavigationMenu {
         frame.getContentPane().repaint();
         frame.setResizable(resizable);
         frame.getContentPane().add(panel);
-        frame.pack();  // ajuste automatiquement selon le setpreferredSize du panel
+        frame.pack();
         center(frame);
         frame.setVisible(true);
     }
@@ -51,4 +55,5 @@ public class NavigationMenu {
         int y = (dim.height - h) / 2;
         frame.setLocation(x, y);
     }
+	
 }

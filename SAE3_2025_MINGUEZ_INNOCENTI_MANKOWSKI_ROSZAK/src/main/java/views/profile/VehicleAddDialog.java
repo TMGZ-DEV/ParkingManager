@@ -2,15 +2,15 @@ package views.profile;
 
 import services.SQLService;
 import models.Contact;
-import models.Vehicle;
 import models.enums.VehicleType;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.MaskFormatter;
+
+import controllers.VehicleAddController;
+
 import java.awt.*;
-import java.sql.SQLException;
-import java.util.List;
 
 @SuppressWarnings("serial")
 public class VehicleAddDialog extends JDialog {
@@ -21,6 +21,9 @@ public class VehicleAddDialog extends JDialog {
     private JFormattedTextField txtImmatriculation;
     private JTextField txtHauteur;
     private JComboBox<VehicleType> comboType;
+    
+    private JButton btnAdd;
+    private JButton btnCancel;
 
     public VehicleAddDialog(Profile profile, SQLService serviceSQL, Contact contact) {
         super(SwingUtilities.getWindowAncestor(profile), "Ajouter un véhicule", ModalityType.APPLICATION_MODAL);
@@ -30,6 +33,10 @@ public class VehicleAddDialog extends JDialog {
         loadContentPane();
         pack();
         setLocationRelativeTo(profile);
+        
+        VehicleAddController controller = new VehicleAddController(this, serviceSQL, contact);
+        
+        btnAdd.addActionListener(controller);
     }
 
     private void loadContentPane() {
@@ -94,7 +101,8 @@ public class VehicleAddDialog extends JDialog {
 
         
         // champ hauteur
-        addField(mainPanel, "Hauteur (m)", txtHauteur = createTextField());
+        txtHauteur = createTextField();
+        addField(mainPanel, "Hauteur (m)", txtHauteur);
 
         mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
 
@@ -125,22 +133,20 @@ public class VehicleAddDialog extends JDialog {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 15));
         buttonPanel.setBackground(Color.WHITE);
 
-        JButton btnCancel = new JButton("Annuler");
+        btnCancel = new JButton("Annuler");
         btnCancel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         btnCancel.setPreferredSize(new Dimension(100, 40));
         btnCancel.setBackground(Color.WHITE);
         btnCancel.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1));
         btnCancel.setFocusPainted(false);
-        btnCancel.addActionListener(e -> dispose());
 
-        JButton btnAdd = new JButton("Ajouter");
+        btnAdd = new JButton("Ajouter");
         btnAdd.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btnAdd.setPreferredSize(new Dimension(110, 40));
         btnAdd.setBackground(new Color(33, 150, 243));
         btnAdd.setForeground(Color.WHITE);
         btnAdd.setFocusPainted(false);
         btnAdd.setBorderPainted(false);
-        btnAdd.addActionListener(e -> handleAdd());
 
         buttonPanel.add(btnCancel);
         buttonPanel.add(btnAdd);
@@ -175,57 +181,33 @@ public class VehicleAddDialog extends JDialog {
         panel.add(textField);
     }
 
-    private void handleAdd() {
-        String immatriculation = txtImmatriculation.getText().trim();
-        String hauteurStr = txtHauteur.getText().trim();
-        VehicleType type = (VehicleType) comboType.getSelectedItem();
-
-        if (immatriculation.contains("_") || immatriculation.isEmpty() || hauteurStr.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                "Veuillez remplir tous les champs correctement.",
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        double hauteur;
-        try {
-            hauteurStr = hauteurStr.replace(',', '.'); 
-            hauteur = Double.parseDouble(hauteurStr);
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this,
-                "La hauteur doit être un nombre valide.",
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        try {
-            List<Vehicle> vehicules = serviceSQL.selectVehiclesByContact(contact);
-            int defaut = vehicules.isEmpty() ? 1 : 0;
-
-            serviceSQL.insertVehicle(new Vehicle(
-                immatriculation.toUpperCase(),
-                hauteur,
-                type,
-                contact,
-                defaut
-            ));
-
-            JOptionPane.showMessageDialog(this,
-                "Véhicule ajouté avec succès !",
-                "Succès", JOptionPane.INFORMATION_MESSAGE);
-
-            dispose();
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                "Erreur lors de l'ajout du véhicule.",
-                "Erreur", JOptionPane.ERROR_MESSAGE);
-        }
+    // Méthodes pour controleur
+    
+    public JFormattedTextField getTxtImmatriculation() {
+        return txtImmatriculation;
     }
 
-    public boolean hasVehicle() throws SQLException {
-        List<Vehicle> vehicules = serviceSQL.selectVehiclesByContact(contact);
-        return !vehicules.isEmpty();
+    public JTextField getTxtHauteur() {
+        return txtHauteur;
+    }
+
+    public JComboBox<VehicleType> getComboType() {
+        return comboType;
+    }
+
+    public SQLService getServiceSQL() {
+        return serviceSQL;
+    }
+
+    public Contact getContact() {
+        return contact;
+    }
+
+    public void showMessage(String message, String title, int type) {
+        JOptionPane.showMessageDialog(this, message, title, type);
+    }
+
+    public void closeDialog() {
+        dispose();
     }
 }

@@ -1,22 +1,30 @@
 package views.profile;
 
-import services.CardService;
 import services.SQLService;
 import models.Contact;
-import models.PaymentCard;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.util.UUID;
 
-@SuppressWarnings("serial")
+import controllers.PaymentMethodAddController;
+
+import java.awt.*;
+
 public class PaymentMethodAddDialog extends JDialog {
 
-    private final SQLService serviceSQL;
+	private static final long serialVersionUID = 1L;
+	
+	private final SQLService serviceSQL;
     private final Contact contact;
 
-    private JTextField txtHolder, txtNumber, txtExpMonth, txtExpYear, txtCvc;
+    private JTextField txtHolder;
+    private JTextField txtNumber;
+    private JTextField txtExpMonth;
+    private JTextField txtExpYear;
+    private JTextField txtCvc;
+
+    private JButton btnSave;
+    private JButton btnCancel;
+    
     private boolean saved = false;
 
     public PaymentMethodAddDialog(Profile profile, Contact contact, SQLService serviceSQL) {
@@ -27,6 +35,11 @@ public class PaymentMethodAddDialog extends JDialog {
         loadContentPane();
         pack();
         setLocationRelativeTo(profile);
+        
+        PaymentMethodAddController controller =
+                new PaymentMethodAddController(this, serviceSQL, contact);
+
+        btnSave.addActionListener(controller);
     }
 
     private void loadContentPane() {
@@ -77,22 +90,20 @@ public class PaymentMethodAddDialog extends JDialog {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 15));
         buttonPanel.setBackground(Color.WHITE);
 
-        JButton btnCancel = new JButton("Annuler");
+        btnCancel = new JButton("Annuler");
         btnCancel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         btnCancel.setPreferredSize(new Dimension(100, 40));
         btnCancel.setBackground(Color.WHITE);
         btnCancel.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1));
         btnCancel.setFocusPainted(false);
-        btnCancel.addActionListener(e -> dispose());
 
-        JButton btnSave = new JButton("Ajouter");
+        btnSave = new JButton("Ajouter");
         btnSave.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btnSave.setPreferredSize(new Dimension(110, 40));
         btnSave.setBackground(new Color(33, 150, 243));
         btnSave.setForeground(Color.WHITE);
         btnSave.setFocusPainted(false);
         btnSave.setBorderPainted(false);
-        btnSave.addActionListener(e -> onSave());
 
         buttonPanel.add(btnCancel);
         buttonPanel.add(btnSave);
@@ -124,33 +135,49 @@ public class PaymentMethodAddDialog extends JDialog {
         panel.add(textField);
     }
 
-    private void onSave() {
-        try {
-            String holder = txtHolder.getText().trim();
-            String number = txtNumber.getText().replaceAll("\\s+", "");
-            int mm = Integer.parseInt(txtExpMonth.getText().trim());
-            int yy = Integer.parseInt(txtExpYear.getText().trim());
-            String cvc = txtCvc.getText().trim();
-
-            if (holder.isEmpty()) throw new IllegalArgumentException("Le nom du titulaire est requis.");
-            if (!CardService.isValid(number)) throw new IllegalArgumentException("Numéro de carte invalide.");
-            if (yy > 2100 || yy < 2025) throw new IllegalArgumentException("L'année doit être compris entre 2025 et 2100");
-            if (mm < 1 || mm > 12) throw new IllegalArgumentException("Le mois doit être compris entre 01 et 12.");
-            CardService.ensureNotExpired(mm, yy);
-            if (cvc.length() != 3) throw new IllegalArgumentException("CVC invalide.");
-
-            String brand = CardService.detectBrand(number);
-            String last4 = CardService.last4(number);
-            String token = "tok_" + UUID.randomUUID().toString().replace("-", "");
-
-            this.serviceSQL.insertPaymentCard(contact.getIdContact(), new PaymentCard(brand, last4, mm, yy, holder, token, "ACTIVE", this.contact));
-            saved = true;
-            JOptionPane.showMessageDialog(this, "Carte ajoutée avec succès !", "Succès", JOptionPane.INFORMATION_MESSAGE);
-            dispose();
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erreur de validation", JOptionPane.WARNING_MESSAGE);
-        }
+    // Méthodes pour controleur
+    
+    public JTextField getTxtHolder() {
+        return txtHolder;
     }
 
-    public boolean isSaved() { return saved; }
+    public JTextField getTxtNumber() {
+        return txtNumber;
+    }
+
+    public JTextField getTxtExpMonth() {
+        return txtExpMonth;
+    }
+
+    public JTextField getTxtExpYear() {
+        return txtExpYear;
+    }
+
+    public JTextField getTxtCvc() {
+        return txtCvc;
+    }
+
+    public SQLService getServiceSQL() {
+        return serviceSQL;
+    }
+
+    public Contact getContact() {
+        return contact;
+    }
+
+    public void setSaved(boolean saved) {
+        this.saved = saved;
+    }
+
+    public boolean isSaved() {
+        return saved;
+    }
+
+    public void showMessage(String msg, String title, int type) {
+        JOptionPane.showMessageDialog(this, msg, title, type);
+    }
+
+    public void closeDialog() {
+        dispose();
+    }
 }

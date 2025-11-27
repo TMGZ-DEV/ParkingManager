@@ -2,15 +2,13 @@ package views.park;
 
 import java.awt.*;
 import java.util.Date;
-import java.sql.SQLException;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 import com.toedter.calendar.JDateChooser;
 
+import controllers.StationnementEnCoursController;
 import models.Contact;
 import models.Location;
 import models.Vehicle;
@@ -21,8 +19,6 @@ public class StationnementEnCours extends JPanel {
     
     private static final long serialVersionUID = 1L;
     
-    private static final double TARIF_QUART_HEURE = 0.90;
-    
     private ParkingManager parent;
     private SQLService serviceSQL;
     private Contact contact;
@@ -30,7 +26,7 @@ public class StationnementEnCours extends JPanel {
     private Vehicle vehicule;
     private Location location;
     private Date dateArrivee;
-    private int idStationnemment;
+    private int idStationnement;
     private String typeStationnement;
     private int dureeEstimee;
     
@@ -53,18 +49,29 @@ public class StationnementEnCours extends JPanel {
     	this.dateArrivee = dateArrivee;
        	this.typeStationnement = type;
        	this.dureeEstimee = dureeEstimee;
-       	this.idStationnemment = idStationnement;
+       	this.idStationnement = idStationnement;
        
        	setLayout(new BorderLayout());
        
-       	this.scrollPane = new JScrollPane(loadContentPane());
+       	this.scrollPane = new JScrollPane(buildContentPanel());
        	this.scrollPane.setBorder(null);
        	this.scrollPane.getVerticalScrollBar().setUnitIncrement(16);
        	this.scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
        	add(scrollPane, BorderLayout.CENTER);
+       	
+       	StationnementEnCoursController controller =
+                new StationnementEnCoursController(
+                        this, parent, serviceSQL, contact,
+                        typeStationnement, idStationnement,
+                        vehicule, location, dateArrivee, dureeEstimee
+                );
+
+        dateDepartChooser.addPropertyChangeListener("date", controller);
+        heureDepartSpinner.addChangeListener(controller);
+        btnPayer.addActionListener(controller);
     }
     
-    private JPanel loadContentPane() {
+    private JPanel buildContentPanel() {
     	setLayout(new BorderLayout(20, 20));
         setBorder(new EmptyBorder(30, 250, 30, 250));
         
@@ -121,7 +128,6 @@ public class StationnementEnCours extends JPanel {
         dateDepartChooser.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         dateDepartChooser.setPreferredSize(new Dimension(200, 40));
         dateDepartChooser.setDate(dateArrivee);
-        dateDepartChooser.addPropertyChangeListener("date", e -> calculerPrix());
         departPanel.add(dateDepartChooser);
         
         departPanel.add(Box.createRigidArea(new Dimension(10, 0)));
@@ -134,9 +140,8 @@ public class StationnementEnCours extends JPanel {
         heureDepartSpinner.setPreferredSize(new Dimension(100, 40));
 
         double depart = dateArrivee.getTime() + this.dureeEstimee * 60 * 1000;
-
         heureDepartSpinner.setValue(new Date((long) depart));
-        heureDepartSpinner.addChangeListener(e -> calculerPrix());
+        
         departPanel.add(heureDepartSpinner);
 
         
@@ -186,7 +191,10 @@ public class StationnementEnCours extends JPanel {
         	this.btnPayer.setText("Payer et quitter le parking");
         } else if (this.typeStationnement.equalsIgnoreCase("Stationnement en Voirie")) {
         	this.btnPayer.setText("Payer");
+        } else {
+            btnPayer.setText("Payer");
         }
+        
         btnPayer.setFont(new Font("Segoe UI", Font.BOLD, 15));
         btnPayer.setBackground(new Color(76, 175, 80));
         btnPayer.setForeground(Color.WHITE);
@@ -194,14 +202,10 @@ public class StationnementEnCours extends JPanel {
         btnPayer.setBorderPainted(false);
         btnPayer.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
         btnPayer.setAlignmentX(Component.LEFT_ALIGNMENT);
-        btnPayer.addActionListener(e -> payerEtQuitter());
         
         mainPanel.add(btnPayer);
         
         add(mainPanel, BorderLayout.CENTER);
-        
-        // Calcul initial
-        calculerPrix();
         
         return mainPanel;
     }
@@ -230,118 +234,59 @@ public class StationnementEnCours extends JPanel {
         panel.add(linePanel);
     }
     
-    private void calculerPrix() {
-        try {
-            Date dateDepart = (Date) dateDepartChooser.getDate();
-            Date heureDepart = (Date) heureDepartSpinner.getValue();
-            
-            if (dateDepart == null) return;
-            
-            Date depart = getDateTimeFromComponents(dateDepart, heureDepart);
-            
-            // Vérifier que le départ est après l'arrivée
-            if (!depart.after(dateArrivee)) {
-                dureeLabel.setText("Durée : L'heure de départ doit être après l'arrivée");
-                dureeLabel.setForeground(Color.RED);
-                prixLabel.setText("Prix à payer : --");
-                btnPayer.setEnabled(false);
-                return;
-            }
-            
-            // Calcul de la durée en minutes
-            long diffMillis = depart.getTime() - dateArrivee.getTime();
-            long minutes = diffMillis / (60L * 1000L);
-
-            // Arrondir au quart d'heure supérieur
-            long quartsHeure = (minutes + 14) / 15;
-            
-            // Calcul du prix
-            double prix = quartsHeure * TARIF_QUART_HEURE;
-            
-            // Affichage
-            long heures = minutes / 60;
-            long minutesRestantes = minutes % 60;
-            
-            dureeLabel.setText(String.format("Durée : %d h %02d min (%d quarts d'heure)", 
-                heures, minutesRestantes, quartsHeure));
-            dureeLabel.setForeground(Color.BLACK);
-            
-            prixLabel.setText(String.format("Prix à payer : %.2f €", prix));
-            btnPayer.setEnabled(true);
-            
-        } catch (Exception ex) {
-            dureeLabel.setText("Durée : Erreur de calcul");
-            prixLabel.setText("Prix à payer : --");
-            btnPayer.setEnabled(false);
-        }
+    public JDateChooser getDateDepartChooser() {
+        return dateDepartChooser;
     }
-    
-    private Date getDateTimeFromComponents(Date date, Date time) {
-        Calendar calDate = Calendar.getInstance();
-        calDate.setTime(date);
 
-        Calendar calTime = Calendar.getInstance();
-        calTime.setTime(time);
-
-        calDate.set(Calendar.HOUR_OF_DAY, calTime.get(Calendar.HOUR_OF_DAY));
-        calDate.set(Calendar.MINUTE, calTime.get(Calendar.MINUTE));
-        calDate.set(Calendar.SECOND, 0);
-        calDate.set(Calendar.MILLISECOND, 0);
-
-        return (Date) calDate.getTime();
+    public JSpinner getHeureDepartSpinner() {
+        return heureDepartSpinner;
     }
-    
-    private void payerEtQuitter() {
-    	Date dateDepart = (Date) dateDepartChooser.getDate();
-        Date heureDepart = (Date) heureDepartSpinner.getValue();
 
-        if (dateDepart == null || heureDepart == null) {
-            JOptionPane.showMessageDialog(this,
-                    "Veuillez sélectionner une date de départ.",
-                    "Date manquante",
-                    JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        
-        Date depart = getDateTimeFromComponents(dateDepart, heureDepart);
-        
-        if (!depart.after(dateArrivee)) {
-            JOptionPane.showMessageDialog(this,
-                    "L'heure de départ doit être après l'heure d'arrivée.",
-                    "Erreur",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
-        // Calcul final
-        long diff = depart.getTime() - dateArrivee.getTime();
-        long minutes = diff / (60L * 1000L);
-        long quartsHeure = (minutes + 14) / 15;
-        
-        double prix = quartsHeure * TARIF_QUART_HEURE;
-        
-        double duree = (quartsHeure * 15) / 60;
-        
-        int confirm = JOptionPane.showConfirmDialog(this,
-            String.format("Procéder au paiement ?"),
-            "Confirmation",
-            JOptionPane.YES_NO_OPTION);
-        
-        if (confirm == JOptionPane.YES_OPTION) {
-            try {
-            	this.parent.getContentPane().add(
-                        new PaiementPanel(this.parent, this.serviceSQL, this.contact, 
-                        		"Paiement", vehicule, location, this.dateArrivee, depart, duree, prix, this.idStationnemment), "Paiement"
-                    );
-                // Retour à l'accueil
-                parent.showView("Paiement");
-                
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this,
-                    "Erreur : " + ex.getMessage(),
-                    "Erreur",
-                    JOptionPane.ERROR_MESSAGE);
-            }
-        }
+    public JLabel getDureeLabel() {
+        return dureeLabel;
+    }
+
+    public JLabel getPrixLabel() {
+        return prixLabel;
+    }
+
+    public JButton getBtnPayer() {
+        return btnPayer;
+    }
+
+    public ParkingManager getParentFrame() {
+        return parent;
+    }
+
+    public SQLService getServiceSQL() {
+        return serviceSQL;
+    }
+
+    public Contact getContact() {
+        return contact;
+    }
+
+    public Vehicle getVehicule() {
+        return vehicule;
+    }
+
+    public Date getDateArrivee() {
+        return dateArrivee;
+    }
+
+    public String getTypeStationnement() {
+        return typeStationnement;
+    }
+
+    public int getDureeEstimee() {
+        return dureeEstimee;
+    }
+
+    public int getIdStationnement() {
+        return idStationnement;
+    }
+
+    public void showMessage(String message, String title, int type) {
+        JOptionPane.showMessageDialog(this, message, title, type);
     }
 }

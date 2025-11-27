@@ -4,16 +4,27 @@ import services.SQLService;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+
+import controllers.PaymentMethodEditController;
+
 import java.awt.*;
 
-@SuppressWarnings("serial")
 public class PaymentMethodEditDialog extends JDialog {
 
-    private final SQLService serviceSQL;
+	private static final long serialVersionUID = 1L;
+	
+	private final SQLService serviceSQL;
     private final int idPaymentMethod;
 
-    private JTextField txtBrand, txtMasked, txtExpMonth, txtExpYear;
+    private JTextField txtBrand;
+    private JTextField txtMasked;
+    private JTextField txtExpMonth;
+    private JTextField txtExpYear;
     private JComboBox<String> cmbStatus;
+    
+    private JButton btnSave;
+    private JButton btnCancel;
+    
     private boolean saved = false;
 
     public PaymentMethodEditDialog(Profile profile, SQLService serviceSQL,
@@ -27,6 +38,11 @@ public class PaymentMethodEditDialog extends JDialog {
         loadContentPane(brand, masked, expMonth, expYear, status);
         pack();
         setLocationRelativeTo(profile);
+        
+        PaymentMethodEditController controller =
+                new PaymentMethodEditController(this, serviceSQL, idPaymentMethod);
+
+        btnSave.addActionListener(controller);
     }
 
     private void loadContentPane(String brand, String masked, int expMonth, int expYear, String status) {
@@ -86,22 +102,20 @@ public class PaymentMethodEditDialog extends JDialog {
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 15));
         buttonPanel.setBackground(Color.WHITE);
 
-        JButton btnCancel = new JButton("Annuler");
+        btnCancel = new JButton("Annuler");
         btnCancel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         btnCancel.setPreferredSize(new Dimension(100, 40));
         btnCancel.setBackground(Color.WHITE);
         btnCancel.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1));
         btnCancel.setFocusPainted(false);
-        btnCancel.addActionListener(e -> dispose());
 
-        JButton btnSave = new JButton("Enregistrer");
+        btnSave = new JButton("Enregistrer");
         btnSave.setFont(new Font("Segoe UI", Font.BOLD, 14));
         btnSave.setPreferredSize(new Dimension(120, 40));
         btnSave.setBackground(new Color(33, 150, 243));
         btnSave.setForeground(Color.WHITE);
         btnSave.setFocusPainted(false);
         btnSave.setBorderPainted(false);
-        btnSave.addActionListener(e -> onSave());
 
         buttonPanel.add(btnCancel);
         buttonPanel.add(btnSave);
@@ -140,29 +154,41 @@ public class PaymentMethodEditDialog extends JDialog {
         panel.add(Box.createRigidArea(new Dimension(0, 15)));
     }
 
-    private void onSave() {
-        try {
-            int mm = Integer.parseInt(txtExpMonth.getText().trim());
-            int yy = Integer.parseInt(txtExpYear.getText().trim());
+    // Méthodes pour controleur
+    
+    public JTextField getTxtExpMonth() {
+        return txtExpMonth;
+    }
 
-            if (mm < 1 || mm > 12)
-                throw new IllegalArgumentException("Le mois doit être compris entre 01 et 12.");
-            if (yy < 2000 || yy > 2100)
-                throw new IllegalArgumentException("L'année doit être comprise entre 2000 et 2100.");
+    public JTextField getTxtExpYear() {
+        return txtExpYear;
+    }
 
-            String status = String.valueOf(cmbStatus.getSelectedItem());
-            this.serviceSQL.updatePaymentCard(idPaymentMethod, mm, yy, status);
+    public JComboBox<String> getCmbStatus() {
+        return cmbStatus;
+    }
 
-            saved = true;
-            JOptionPane.showMessageDialog(this, "Carte mise à jour avec succès !", "Succès", JOptionPane.INFORMATION_MESSAGE);
-            dispose();
+    public SQLService getServiceSQL() {
+        return serviceSQL;
+    }
 
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erreur de validation", JOptionPane.WARNING_MESSAGE);
-        }
+    public int getIdPaymentMethod() {
+        return idPaymentMethod;
+    }
+
+    public void setSaved(boolean saved) {
+        this.saved = saved;
     }
 
     public boolean isSaved() {
         return saved;
+    }
+
+    public void showMessage(String msg, String title, int type) {
+        JOptionPane.showMessageDialog(this, msg, title, type);
+    }
+
+    public void closeDialog() {
+        dispose();
     }
 }
