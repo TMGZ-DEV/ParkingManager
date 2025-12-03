@@ -8,7 +8,10 @@ import java.sql.SQLException;
 
 import models.Contact;
 import models.Park;
-import services.SQLService;
+import models.dao.DaoContact;
+import models.dao.DaoLocation;
+import models.dao.DaoPark;
+import models.dao.DaoVehicle;
 import views.ParkingManager;
 import views.map.MapView;
 import views.park.StationnementEnCours;
@@ -18,16 +21,22 @@ import views.profile.Profile;
 
 public class ParkingManagerController extends MouseAdapter implements ActionListener {
 
-	private final SQLService serviceSQL;
     private final Contact contact;
     private final ParkingManager view;
+    private DaoContact daoContact;
+    private DaoLocation daoLocation;
+    private DaoPark daoPark;
+    private DaoVehicle daoVehicle;
     
     private MapView mapView;
     
-    public ParkingManagerController(ParkingManager view, SQLService serviceSQL, Contact contact) throws SQLException {
+    public ParkingManagerController(ParkingManager view, Contact contact) throws SQLException {
     	this.view = view;
-        this.serviceSQL = serviceSQL;
         this.contact = contact;
+        this.daoContact = new DaoContact();
+        this.daoLocation = new DaoLocation();
+        this.daoPark = new DaoPark();
+        this.daoVehicle = new DaoVehicle();
 
         // Initialisation de l'état stationnement en cours
         initStationnementEnCoursIfNeeded();
@@ -96,7 +105,7 @@ public class ParkingManagerController extends MouseAdapter implements ActionList
     private void openCarte() {
         try {
             if (mapView == null) {
-                mapView = new MapView(view, serviceSQL);
+                mapView = new MapView();
                 view.addView("MapView", mapView);
             }
             view.showView("MapView");
@@ -107,7 +116,7 @@ public class ParkingManagerController extends MouseAdapter implements ActionList
 
     private void openStationnementParking() {
         try {
-            StationnementParking sp = new StationnementParking(view, serviceSQL, contact);
+            StationnementParking sp = new StationnementParking(view, contact);
             view.addView("StationnementParking", sp);
             view.showView("StationnementParking");
         } catch (Exception ex) {
@@ -117,7 +126,7 @@ public class ParkingManagerController extends MouseAdapter implements ActionList
 
     private void openStationnementVoirie() {
         try {
-            StationnementVoirie sv = new StationnementVoirie(view, serviceSQL, contact);
+            StationnementVoirie sv = new StationnementVoirie(view, contact);
             view.addView("StationnementVoirie", sv);
             view.showView("StationnementVoirie");
         } catch (Exception ex) {
@@ -129,8 +138,7 @@ public class ParkingManagerController extends MouseAdapter implements ActionList
         try {
             Profile profile = new Profile(
                     view,
-                    serviceSQL,
-                    serviceSQL.selectContactByMail(contact.getMail())
+                    this.daoContact.findByMail(contact.getMail())
             );
             view.addView("Profile", profile);
             view.showView("Profile");
@@ -144,12 +152,12 @@ public class ParkingManagerController extends MouseAdapter implements ActionList
     }
 
     private void logout() {
-        MainController.initialize(serviceSQL);
+        MainController.initialize();
         view.dispose();
     }
     
     private void initStationnementEnCoursIfNeeded() throws SQLException {
-        Park park = this.serviceSQL.selectParkEnCours(this.contact);
+        Park park = this.daoPark.findInProgress(Integer.toString(this.contact.getIdContact()));
 
         if (park != null) {
             view.showStationnementEnCoursButton();
@@ -163,13 +171,11 @@ public class ParkingManagerController extends MouseAdapter implements ActionList
 
             StationnementEnCours sec = new StationnementEnCours(
                     view,
-                    this.serviceSQL,
                     this.contact,
                     nameStationnement,
                     park.getIdPark(),
-                    this.serviceSQL.selectVehicleByImmat(
-                            park.getVehicle().getImmat(), this.contact),
-                    this.serviceSQL.selectLocationById(park.getLocation().getIdLocation()),
+                    this.daoVehicle.findById(park.getVehicle().getImmat()),
+                    this.daoLocation.findById(Integer.toString(park.getLocation().getIdLocation())),
                     park.getStartPark(),
                     park.getEstimatedTime()
             );

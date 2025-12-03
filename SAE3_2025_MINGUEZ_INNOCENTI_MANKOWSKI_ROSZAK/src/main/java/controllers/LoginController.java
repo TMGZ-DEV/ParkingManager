@@ -7,8 +7,8 @@ import java.awt.event.MouseEvent;
 import java.sql.SQLException;
 
 import models.Contact;
+import models.dao.DaoContact;
 import services.ConnectionService;
-import services.SQLService;
 import views.ParkingManager;
 import views.log.ForgotPassword;
 import views.log.LoginView;
@@ -17,10 +17,8 @@ import views.log.RegisterView;
 public class LoginController implements ActionListener {
 
 	private LoginView view;
-	private SQLService serviceSQL;
 	
-	public LoginController(LoginView view, SQLService serviceSQL) {
-		this.serviceSQL = serviceSQL;
+	public LoginController(LoginView view) {
         this.view = view;
         
 	}
@@ -47,7 +45,7 @@ public class LoginController implements ActionListener {
         return new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                new ForgotPassword(serviceSQL);
+                new ForgotPassword();
             }
 
             @Override
@@ -80,9 +78,10 @@ public class LoginController implements ActionListener {
         if (hasError) return;
 
         try {
-            if (ConnectionService.loginIsOk(serviceSQL, identifiant, pwd)) {
-                Contact contact = serviceSQL.selectContactByMail(identifiant);
-                new ParkingManager(serviceSQL, contact);
+            if (ConnectionService.loginIsOk(identifiant, pwd)) {
+            	DaoContact dao = new DaoContact();
+                Contact contact = dao.findByMail(identifiant);
+                new ParkingManager(contact);
                 view.closeWindow();
             } else {
                 view.showMessage("Le compte n'existe pas !");
@@ -94,6 +93,6 @@ public class LoginController implements ActionListener {
     }
 
     private void CreateAccount() {
-        MainController.switchTo(new RegisterView(serviceSQL), false);
+        MainController.switchTo(new RegisterView(), false);
     }
 }

@@ -1,6 +1,5 @@
 package views.profile;
 
-import services.SQLService;
 import models.Contact;
 import models.enums.VehicleType;
 
@@ -15,7 +14,6 @@ import java.awt.*;
 @SuppressWarnings("serial")
 public class VehicleAddDialog extends JDialog {
 
-    private final SQLService serviceSQL;
     private final Contact contact;
 
     private JFormattedTextField txtImmatriculation;
@@ -25,16 +23,15 @@ public class VehicleAddDialog extends JDialog {
     private JButton btnAdd;
     private JButton btnCancel;
 
-    public VehicleAddDialog(Profile profile, SQLService serviceSQL, Contact contact) {
+    public VehicleAddDialog(Profile profile, Contact contact) {
         super(SwingUtilities.getWindowAncestor(profile), "Ajouter un véhicule", ModalityType.APPLICATION_MODAL);
-        this.serviceSQL = serviceSQL;
         this.contact = contact;
 
         loadContentPane();
         pack();
         setLocationRelativeTo(profile);
         
-        VehicleAddController controller = new VehicleAddController(this, serviceSQL, contact);
+        VehicleAddController controller = new VehicleAddController(this, contact);
         
         btnAdd.addActionListener(controller);
     }
@@ -195,9 +192,6 @@ public class VehicleAddDialog extends JDialog {
         return comboType;
     }
 
-    public SQLService getServiceSQL() {
-        return serviceSQL;
-    }
 
     public Contact getContact() {
         return contact;

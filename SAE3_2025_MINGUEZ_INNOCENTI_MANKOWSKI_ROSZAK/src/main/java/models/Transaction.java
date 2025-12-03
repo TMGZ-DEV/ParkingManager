@@ -9,25 +9,25 @@ public class Transaction {
 	private int _amountCents;
 	private String _ref;
 	private Date _dateTransaction;
-	private PaymentCard _paymentCard;
+	private int _idPaymentCard;
 	
 	public Transaction(int idTransaction, String typeTransaction, int amountCents, String ref,
-			Date dateTransaction, PaymentCard paymentCard) {
+			Date dateTransaction, int idPaymentCard) {
 		this._idTransaction = idTransaction;
 		this._typeTransaction = typeTransaction;
 		this._amountCents = amountCents;
 		this._ref = ref;
 		this._dateTransaction = dateTransaction;
-		this._paymentCard = paymentCard;
+		this._idPaymentCard = idPaymentCard;
 	}
 	
 	public Transaction(String typeTransaction, int amountCents, String ref,
-			Date dateTransaction, PaymentCard paymentCard) {
+			Date dateTransaction, int idPaymentCard) {
 		this._typeTransaction = typeTransaction;
 		this._amountCents = amountCents;
 		this._ref = ref;
 		this._dateTransaction = dateTransaction;
-		this._paymentCard = paymentCard;
+		this._idPaymentCard = idPaymentCard;
 	}
 	
 
@@ -51,8 +51,8 @@ public class Transaction {
 		return _dateTransaction;
 	}
 
-	public PaymentCard getPaymentCard() {
-		return _paymentCard;
+	public int getIdPaymentCard() {
+		return _idPaymentCard;
 	}
 	
 	

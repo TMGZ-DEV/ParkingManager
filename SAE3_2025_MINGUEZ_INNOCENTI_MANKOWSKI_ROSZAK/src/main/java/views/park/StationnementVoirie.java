@@ -22,7 +22,6 @@ import javax.swing.border.EmptyBorder;
 
 import controllers.StationnementVoirieController;
 import models.Contact;
-import services.SQLService;
 import views.ParkingManager;
 
 public class StationnementVoirie extends JPanel {
@@ -45,7 +44,7 @@ public class StationnementVoirie extends JPanel {
 
     private JScrollPane scrollPane;
 
-    public StationnementVoirie(ParkingManager parent, SQLService serviceSQL, Contact contact) throws SQLException {
+    public StationnementVoirie(ParkingManager parent, Contact contact) throws SQLException {
         this.parent = parent;
 
         setLayout(new BorderLayout(20, 20));
@@ -61,7 +60,7 @@ public class StationnementVoirie extends JPanel {
 
     	// === Contrôleur + listeners ===
         StationnementVoirieController controller =
-                new StationnementVoirieController(this, parent, serviceSQL, contact);
+                new StationnementVoirieController(this, parent, contact);
 
         vehiculeCmbb.addActionListener(controller);
         zoneCmbb.addActionListener(controller);
@@ -92,29 +91,18 @@ public class StationnementVoirie extends JPanel {
 
         // Véhicule
         addLabel(formPanel, "Véhicule");
-        vehiculeCmbb = new JComboBox<>();
-        vehiculeCmbb.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        vehiculeCmbb.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        vehiculeCmbb.setAlignmentX(Component.LEFT_ALIGNMENT);
-        vehiculeCmbb.addItem("Sélectionnez un véhicule"); // placeholder
-        formPanel.add(vehiculeCmbb);
+        this.vehiculeCmbb = new JComboBox<>();
+        styleComboBox(this.vehiculeCmbb);
+        formPanel.add(this.vehiculeCmbb);
 
         formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
 
+        
         // Zone
         addLabel(formPanel, "Zone de stationnement");
-        zoneCmbb = new JComboBox<>(new String[] {
-            "Sélectionnez une zone",
-            "Zone Centre Ville",
-            "Zone Faubourgs",
-            "Zone Faubourg Commerçant",
-            "Zone Moyenne Durée",
-            "Zone Gratuite"
-        });
-        zoneCmbb.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        zoneCmbb.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        zoneCmbb.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formPanel.add(zoneCmbb);
+        this.zoneCmbb = new JComboBox<>();
+        styleComboBox(this.zoneCmbb);
+        formPanel.add(this.zoneCmbb);
 
         formPanel.add(Box.createRigidArea(new Dimension(0, 20)));
 
@@ -198,6 +186,12 @@ public class StationnementVoirie extends JPanel {
         formPanel.add(btnPaiement);
 
         return formPanel;
+    }
+    
+    private void styleComboBox(JComboBox<String> comboBox) {
+        comboBox.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        comboBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        comboBox.setAlignmentX(Component.LEFT_ALIGNMENT);
     }
 
     private void addLabel(JPanel panel, String text) {

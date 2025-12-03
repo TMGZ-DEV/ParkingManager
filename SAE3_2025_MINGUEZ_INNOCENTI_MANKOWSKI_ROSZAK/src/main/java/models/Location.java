@@ -1,7 +1,5 @@
 package models;
 
-import java.util.List;
-
 public class Location {
 
 	private int _idLocation;
@@ -10,27 +8,11 @@ public class Location {
 	private String _adress;
 	private String _city;
 	private String _postalCode;
-	//private Color _colorPark;
-	private List<ParkingArea> _parkingAreas;
 	private int _parkType;
 	private double _longitude;
 	private double _latitude;
 	
-	public Location(int _idLocation, String _label, String _adress, String _city, String postalCode,
-			double _height, List<ParkingArea> parkingAreas, int parkType, double longitude, double latitude) {
-		this._idLocation = _idLocation;
-		this._label = _label;
-		this._height = _height;
-		this._adress = _adress;
-		this._city = _city;
-		this._postalCode = postalCode;
-		this._parkingAreas = parkingAreas;
-		this._parkType = parkType;
-		this._longitude = longitude;
-		this._latitude = latitude;
-	}
-	
-	public Location(int _idLocation, String _label, String _adress, String _city, String postalCode,
+	public Location(int _idLocation, String _label, String _adress, String _city, String postalCode, double height,
 			 int parkType, double longitude, double latitude) {
 		this._idLocation = _idLocation;
 		this._label = _label;
@@ -38,10 +20,10 @@ public class Location {
 		this._city = _city;
 		this._postalCode = postalCode;
 		this._parkType = parkType;
+		this._height = height;
 		this._longitude = longitude;
 		this._latitude = latitude;
 	}
-	
 	
 
 	public int getIdLocation() {
@@ -66,10 +48,6 @@ public class Location {
 
 	public String getPostalCode() {
 		return this._postalCode;
-	}
-
-	public List<ParkingArea> getParkingAreas() {
-		return _parkingAreas;
 	}
 	
 	public int getParkType() {

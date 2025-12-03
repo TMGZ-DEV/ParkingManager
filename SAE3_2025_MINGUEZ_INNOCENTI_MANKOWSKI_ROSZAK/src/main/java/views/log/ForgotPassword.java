@@ -4,7 +4,6 @@ import java.awt.*;
 import javax.swing.*;
 
 import controllers.ForgotPasswordController;
-import services.SQLService;
 
 @SuppressWarnings("serial")
 public class ForgotPassword extends JDialog {
@@ -14,7 +13,7 @@ public class ForgotPassword extends JDialog {
     private JPasswordField confirmPwd;
     private JButton btnChange;
 	
-    public ForgotPassword(SQLService serviceSQL) {
+    public ForgotPassword() {
         setTitle("Réinitialiser le mot de passe");
         setModal(true);
         setSize(420, 360);
@@ -79,7 +78,7 @@ public class ForgotPassword extends JDialog {
 
         add(panel, BorderLayout.CENTER);
 
-        ForgotPasswordController controller = new ForgotPasswordController(this, serviceSQL);
+        ForgotPasswordController controller = new ForgotPasswordController(this);
         btnChange.addActionListener(controller);
         
         setVisible(true);

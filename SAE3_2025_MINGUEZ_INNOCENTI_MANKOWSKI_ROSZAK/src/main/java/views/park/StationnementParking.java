@@ -19,7 +19,6 @@ import javax.swing.border.EmptyBorder;
 
 import controllers.StationnementParkingController;
 import models.Contact;
-import services.SQLService;
 import views.ParkingManager;
 
 public class StationnementParking extends JPanel {
@@ -35,7 +34,7 @@ public class StationnementParking extends JPanel {
     private JScrollPane scrollPane = null;
     
     
-	public StationnementParking(ParkingManager parent, SQLService serviceSQL, Contact contact) throws SQLException {
+	public StationnementParking(ParkingManager parent, Contact contact) throws SQLException {
 		this.parent = parent;
         
 		setLayout(new BorderLayout());
@@ -48,7 +47,7 @@ public class StationnementParking extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
         
         StationnementParkingController controller =
-                new StationnementParkingController(this, parent, serviceSQL, contact);
+                new StationnementParkingController(this, parent, contact);
 
         vehiculeCmbb.addActionListener(controller);
         parkingCmbb.addActionListener(controller);
@@ -78,7 +77,6 @@ public class StationnementParking extends JPanel {
         
         // Section Véhicule
         addLabel(formPanel, "Véhicule");
-        
         this.vehiculeCmbb = new JComboBox<>();
         styleComboBox(this.vehiculeCmbb);
         formPanel.add(this.vehiculeCmbb);
@@ -87,7 +85,6 @@ public class StationnementParking extends JPanel {
         
         // Section Parking
         addLabel(formPanel, "Nom du parking");
-        
         this.parkingCmbb = new JComboBox<>();
         styleComboBox(this.parkingCmbb);
         formPanel.add(this.parkingCmbb);

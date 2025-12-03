@@ -7,21 +7,20 @@ import java.sql.SQLException;
 import javax.swing.JOptionPane;
 
 import models.Contact;
+import models.dao.DaoContact;
 import services.PasswordService;
-import services.SQLService;
 import views.profile.ChangePasswordDialog;
 
 public class ChangePasswordController implements ActionListener{
 
 	private ChangePasswordDialog view;
-    private SQLService serviceSQL;
     private Contact contact;
+    private DaoContact daoContact;
     
-    public ChangePasswordController(ChangePasswordDialog view, SQLService serviceSQL,
-            Contact contact) {
+    public ChangePasswordController(ChangePasswordDialog view, Contact contact) {
     	this.view = view;
-    	this.serviceSQL = serviceSQL;
     	this.contact = contact;
+    	this.daoContact = new DaoContact();
     }
     
     @Override
@@ -30,6 +29,10 @@ public class ChangePasswordController implements ActionListener{
 
         if ("Modifier".equals(cmd)) {
             ChangePassword();
+        }
+        
+        if ("Annuler".equals(cmd)) {
+        	close();
         }
     }
     
@@ -87,7 +90,7 @@ public class ChangePasswordController implements ActionListener{
         // Mise à jour en base
         try {
             String newHash = PasswordService.hashPassword(newPassword);
-            serviceSQL.updatePasswordHashByMail(contact.getMail(), newHash);
+            this.daoContact.updatePasswordByMail(contact.getMail(), newHash);
 
             // On met à jour aussi l'objet contact en mémoire si besoin
             contact = new Contact(
@@ -97,7 +100,7 @@ public class ChangePasswordController implements ActionListener{
                     contact.getPhone(),
                     contact.getMail(),
                     newHash,
-                    contact.getAdress(),
+                    contact.getAddress(),
                     contact.getPostalCode(),
                     contact.getCity(),
                     contact.getCountry()
@@ -119,5 +122,9 @@ public class ChangePasswordController implements ActionListener{
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+    
+    private void close() {
+    	this.view.closeDialog();
     }
 }

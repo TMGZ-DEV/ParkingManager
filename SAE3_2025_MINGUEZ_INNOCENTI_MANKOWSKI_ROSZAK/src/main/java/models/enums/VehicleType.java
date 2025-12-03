@@ -19,5 +19,14 @@ public enum VehicleType {
 		return this._description;
 	}
 	
+	public static VehicleType fromDescription(String desc) {
+	    for (VehicleType v : VehicleType.values()) {
+	        if (v._description.equalsIgnoreCase(desc)) {
+	            return v;
+	        }
+	    }
+	    throw new IllegalArgumentException("Aucun VehicleType avec la description : " + desc);
+	}
+	
 	
 }

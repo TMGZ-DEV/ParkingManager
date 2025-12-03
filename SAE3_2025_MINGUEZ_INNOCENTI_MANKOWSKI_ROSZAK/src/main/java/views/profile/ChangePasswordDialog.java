@@ -20,13 +20,11 @@ import javax.swing.border.EmptyBorder;
 
 import controllers.ChangePasswordController;
 import models.Contact;
-import services.SQLService;
 
 public class ChangePasswordDialog extends JDialog {
 
 	private static final long serialVersionUID = 1L;
 	
-	private SQLService serviceSQL;
     private Contact contact;
     
     private JPasswordField txtCurrentPassword;
@@ -36,9 +34,8 @@ public class ChangePasswordDialog extends JDialog {
     private JButton btnChange;
     private JButton btnCancel;
 
-	public ChangePasswordDialog(Profile profile, SQLService serviceSQL, Contact contact) {
+	public ChangePasswordDialog(Profile profile, Contact contact) {
 		super(SwingUtilities.getWindowAncestor(profile), "Changer le mot de passe", ModalityType.APPLICATION_MODAL);
-        this.serviceSQL = serviceSQL;
         this.contact = contact;
         
         loadContentPane();
@@ -46,9 +43,10 @@ public class ChangePasswordDialog extends JDialog {
         setLocationRelativeTo(profile);
         
         ChangePasswordController controller =
-                new ChangePasswordController(this, serviceSQL, contact);
+                new ChangePasswordController(this, contact);
 
         btnChange.addActionListener(controller);
+        btnCancel.addActionListener(controller);
 	}
 	
 	private void loadContentPane() {
@@ -156,9 +154,6 @@ public class ChangePasswordDialog extends JDialog {
         return txtConfirmPassword;
     }
 
-    public SQLService getServiceSQL() {
-        return serviceSQL;
-    }
 
     public Contact getContact() {
         return contact;

@@ -5,20 +5,19 @@ import java.awt.event.ActionListener;
 
 import javax.swing.JOptionPane;
 
-import services.SQLService;
+import models.dao.DaoPaymentCard;
 import views.profile.PaymentMethodEditDialog;
 
 public class PaymentMethodEditController implements ActionListener {
 
 	private PaymentMethodEditDialog view;
-    private SQLService serviceSQL;
     private int idPaymentMethod;
+    private DaoPaymentCard daoPaymentCard;
     
-    public PaymentMethodEditController(PaymentMethodEditDialog view,
-            SQLService serviceSQL, int idPaymentMethod) {
+    public PaymentMethodEditController(PaymentMethodEditDialog view, int idPaymentMethod) {
     	this.view = view;
-    	this.serviceSQL = serviceSQL;
     	this.idPaymentMethod = idPaymentMethod;
+    	this.daoPaymentCard = new DaoPaymentCard();
     }
     
     @Override
@@ -55,7 +54,8 @@ public class PaymentMethodEditController implements ActionListener {
 
             String status = String.valueOf(view.getCmbStatus().getSelectedItem());
 
-            serviceSQL.updatePaymentCard(idPaymentMethod, mm, yy, status);
+            this.daoPaymentCard.update(Integer.toString(idPaymentMethod), Integer.toString(mm), 
+            		Integer.toString(yy), status);
 
             view.setSaved(true);
             view.showMessage(

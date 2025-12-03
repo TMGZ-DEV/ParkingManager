@@ -14,11 +14,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -36,8 +32,13 @@ import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 import models.Contact;
+import models.PaymentCard;
+import models.Transaction;
 import models.Vehicle;
-import services.SQLService;
+import models.dao.DaoContact;
+import models.dao.DaoPaymentCard;
+import models.dao.DaoTransaction;
+import models.dao.DaoVehicle;
 import views.profile.ChangePasswordDialog;
 import views.profile.PaymentMethodAddDialog;
 import views.profile.PaymentMethodEditDialog;
@@ -47,13 +48,19 @@ import views.profile.VehicleAddDialog;
 public class ProfileController implements ActionListener, ListSelectionListener{
 
 	private Profile view;
-    private SQLService serviceSQL;
     private Contact contact;
+    private DaoContact daoContact;
+    private DaoVehicle daoVehicle;
+    private DaoPaymentCard daoPaymentCard;
+    private DaoTransaction daoTransaction;
     
-    public ProfileController(Profile view, SQLService serviceSQL, Contact contact) {
+    public ProfileController(Profile view, Contact contact) {
         this.view = view;
-        this.serviceSQL = serviceSQL;
         this.contact = contact;
+        this.daoContact = new DaoContact();
+        this.daoVehicle = new DaoVehicle();
+        this.daoPaymentCard = new DaoPaymentCard();
+        this.daoTransaction = new DaoTransaction();
     }
     
     public void init() {
@@ -76,7 +83,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
 	            case "Enregistrer":
 	                SaveProfile();
 	                break;
-	            case "Mot de Passe":
+	            case "Mot de passe":
 	                ChangePassword();
 	                break;
 	
@@ -175,7 +182,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
                     country
             );
 
-            serviceSQL.updateContact(updatedContact);
+            this.daoContact.update(updatedContact);
             this.contact = updatedContact;
             view.setContact(updatedContact);
 
@@ -199,7 +206,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
 
     private void ChangePassword() {
         ChangePasswordDialog dialog =
-                new ChangePasswordDialog(view, serviceSQL, contact);
+                new ChangePasswordDialog(view, contact);
         dialog.setVisible(true);
     }
 
@@ -209,7 +216,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
 
     private void AddVehicle() {
         VehicleAddDialog dialog =
-                new VehicleAddDialog(view, serviceSQL, contact);
+                new VehicleAddDialog(this.view, this.contact);
         dialog.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
@@ -224,7 +231,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
         vehiclesPanel.removeAll();
 
         try {
-            List<Vehicle> vehicles = serviceSQL.selectVehiclesByContact(contact);
+            List<Vehicle> vehicles = this.daoVehicle.findByIdContact(Integer.toString(this.contact.getIdContact()));
 
             if (vehicles.isEmpty()) {
                 JLabel emptyLabel = new JLabel("Aucun véhicule enregistré");
@@ -354,16 +361,16 @@ public class ProfileController implements ActionListener, ListSelectionListener{
             try {
                 boolean wasDefault = vehicle.isDefault();
 
-                serviceSQL.deleteVehicle(vehicle);
+                this.daoVehicle.delete(vehicle.getImmat());
 
                 if (wasDefault) {
                     List<Vehicle> remainingVehicles =
-                            serviceSQL.selectVehiclesByContact(contact);
+                            this.daoVehicle.findByIdContact(Integer.toString(this.contact.getIdContact()));
 
                     if (!remainingVehicles.isEmpty()) {
                         Vehicle newDefault = remainingVehicles.get(0);
                         newDefault.setDefault(true);
-                        serviceSQL.updateVehicle(newDefault);
+                        this.daoVehicle.update(newDefault);
                     }
                 }
 
@@ -381,7 +388,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
 
     private void changeDefaultVehicle(Vehicle newDefault) {
         try {
-            serviceSQL.setVehicleAsDefault(newDefault);
+            this.daoVehicle.updateSetDefault(newDefault);
             loadVehicles();
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(view,
@@ -403,25 +410,11 @@ public class ProfileController implements ActionListener, ListSelectionListener{
         DefaultTableModel model = view.getPaymentsModel();
         model.setRowCount(0);
 
-        final String sqlQuery =
-                "SELECT IdCartePaiement, Marque, QuatreDerniers, MoisExpiration, AnneeExpiration, Status " +
-                "FROM CartePaiement WHERE IdContact = ?;";
-
-        try (PreparedStatement ps = serviceSQL.getConnectionDB().prepareStatement(sqlQuery)) {
-            ps.setInt(1, contact.getIdContact());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int id = rs.getInt("IdCartePaiement");
-                    String brand = rs.getString("Marque");
-                    String last4 = rs.getString("QuatreDerniers");
-                    int mm = rs.getInt("MoisExpiration");
-                    int yy = rs.getInt("AnneeExpiration");
-                    String st = rs.getString("Status");
-                    String masked = "**** **** **** " + last4;
-                    String exp = String.format("%02d/%d", mm, yy);
-
-                    model.addRow(new Object[]{id, brand, masked, exp, st});
-                }
+        try {
+            List<PaymentCard> cards = this.daoPaymentCard.findByIdContact(Integer.toString(this.contact.getIdContact()));
+            for (PaymentCard c : cards) {
+            	String mask = "**** **** ****" + c.getLast4();
+            	model.addRow(new Object[]{c.getIdPaymentCard(), c.getBrandCard(), mask, c.getExpMonth(), c.getStatus()});
             }
         } catch (SQLException ex) {
             ex.printStackTrace();
@@ -432,30 +425,13 @@ public class ProfileController implements ActionListener, ListSelectionListener{
 
     private void loadTableTransac() {
         DefaultTableModel model = view.getTransactionsModel();
-        model.setRowCount(0);
+        model.setRowCount(0);       
 
-        final String sqlQuery =
-                "SELECT t.MontantCentimes, t.Reference, t.DateTransaction " +
-                "FROM Transaction t " +
-                "JOIN CartePaiement pm ON pm.IdCartePaiement = t.IdCartePaiement " +
-                "WHERE pm.IdContact = ? " +
-                "ORDER BY t.DateTransaction DESC";
-
-        try (PreparedStatement ps = serviceSQL.getConnectionDB().prepareStatement(sqlQuery)) {
-            ps.setInt(1, contact.getIdContact());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Timestamp ts = rs.getTimestamp("DateTransaction");
-                    int amountCents = rs.getInt("MontantCentimes");
-                    String reference = rs.getString("Reference");
-
-                    String dateStr = (ts == null) ? "" :
-                            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-                                    .format(ts.toLocalDateTime());
-                    String amountStr = String.format("%.2f", amountCents / 100.0);
-
-                    model.addRow(new Object[]{dateStr, amountStr, reference});
-                }
+        try {
+            List<Transaction> transac = this.daoTransaction.findByIdContact(Integer.toString(this.contact.getIdContact()));
+            
+            for (Transaction t : transac) {
+            	model.addRow(new Object[]{t.getDateTransaction(), t.getAmountCents()/100, t.getRef()});
             }
         } catch (SQLException ex) {
             ex.printStackTrace();
@@ -466,7 +442,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
 
     private void AddCard() {
         PaymentMethodAddDialog dlg =
-                new PaymentMethodAddDialog(view, contact, serviceSQL);
+                new PaymentMethodAddDialog(view, contact);
         dlg.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
@@ -498,7 +474,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
         } catch (Exception ignore) {}
 
         PaymentMethodEditDialog dlg =
-                new PaymentMethodEditDialog(view, serviceSQL, id, brand, maskedNumber, mm, yy, status);
+                new PaymentMethodEditDialog(view, id, brand, maskedNumber, mm, yy, status);
         dlg.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
@@ -523,7 +499,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
         if (confirm != JOptionPane.YES_OPTION) return;
 
         try {
-            serviceSQL.deletePaymentMethod(id);
+            this.daoPaymentCard.delete(Integer.toString(id));
             loadTableCard();
             JOptionPane.showMessageDialog(view, "Moyen de paiement supprimé.");
         } catch (SQLException ex) {
@@ -553,7 +529,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
         } catch (Exception ignore) {}
 
         try {
-            serviceSQL.updatePaymentCard(id, mm, yy, status);
+            this.daoPaymentCard.update(Integer.toString(id), Integer.toString(mm), Integer.toString(yy), status);
             loadTableCard();
         } catch (SQLException ex) {
             ex.printStackTrace();

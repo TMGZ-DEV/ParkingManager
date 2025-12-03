@@ -1,7 +1,6 @@
 package views.park;
 
 import java.util.Date;
-import java.util.List;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -9,24 +8,21 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
+import controllers.PaiementController;
 import models.Contact;
 import models.Location;
 import models.PaymentCard;
-import models.Transaction;
 import models.Vehicle;
-import services.SQLService;
 import views.ParkingManager;
 
 public class PaiementPanel extends JPanel {
     
     private static final long serialVersionUID = 1L;
     
-    private SQLService serviceSQL;
     private Contact contact;
     private ParkingManager parent;
     
@@ -43,12 +39,14 @@ public class PaiementPanel extends JPanel {
     
     private JScrollPane scrollPane = null;
     
+    private JButton annulerBtn;
+    private JButton confirmerBtn;
+    
     // Constructeur pour stationnement
-    public PaiementPanel(ParkingManager parent, SQLService service, Contact contact,
+    public PaiementPanel(ParkingManager parent, Contact contact,
                         String type, Vehicle vehicle, Location location,
                         Date arrivee, Date depart, double duree, double montant, int idStationnement) {
         this.parent = parent;
-        this.serviceSQL = service;
         this.contact = contact;
         this.typeStationnement = type;
         this.vehicle = vehicle;
@@ -62,6 +60,12 @@ public class PaiementPanel extends JPanel {
         
         setLayout(new BorderLayout());
         loadScrollPane();
+        
+        PaiementController controller = new PaiementController(this, contact);
+
+
+        annulerBtn.addActionListener(controller);
+        confirmerBtn.addActionListener(controller);
     }
     
     private void loadScrollPane() {
@@ -183,18 +187,7 @@ public class PaiementPanel extends JPanel {
         this.paymentCards.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         mainPanel.add(this.paymentCards);
 
-        // Charger les cartes du contact
-        try {
-            loadPaymentCards();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(
-                this,
-                "Erreur lors du chargement des cartes de paiement : " + e.getMessage(),
-                "Erreur",
-                JOptionPane.ERROR_MESSAGE
-            );
-        }
+
 
         mainPanel.add(Box.createRigidArea(new Dimension(0, 30)));
         
@@ -238,23 +231,21 @@ public class PaiementPanel extends JPanel {
         buttonPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         
         // Bouton Annuler
-        JButton annulerBtn = new JButton("Annuler");
+        annulerBtn = new JButton("Annuler");
         annulerBtn.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         annulerBtn.setBackground(Color.WHITE);
         annulerBtn.setForeground(Color.BLACK);
         annulerBtn.setFocusPainted(false);
         annulerBtn.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1));
-        annulerBtn.addActionListener(e -> retourStationnement());
         buttonPanel.add(annulerBtn);
         
         // Bouton Confirmer
-        JButton confirmerBtn = new JButton("Confirmer le paiement");
+        confirmerBtn = new JButton("Confirmer le paiement");
         confirmerBtn.setFont(new Font("Segoe UI", Font.BOLD, 15));
         confirmerBtn.setBackground(new Color(45, 45, 48));
         confirmerBtn.setForeground(Color.WHITE);
         confirmerBtn.setFocusPainted(false);
         confirmerBtn.setBorderPainted(false);
-        confirmerBtn.addActionListener(e -> confirmerPaiement());
         buttonPanel.add(confirmerBtn);
         
         mainPanel.add(buttonPanel);
@@ -283,118 +274,47 @@ public class PaiementPanel extends JPanel {
         panel.add(linePanel);
     }
     
-    private void retourStationnement() {
-        if (typeStationnement.contains("voirie")) {
-			this.parent.showView("StationnementVoirie");
-		} else {
-			this.parent.showView("StationnementParking");
-		}
+    
+    // Méthode pour controleur
+    public JComboBox<PaymentCard> getPaymentCards() {
+        return paymentCards;
     }
-    
-    private void confirmerPaiement() {
-    	
-    	try {
-    		PaymentCard selectedCard = (PaymentCard) this.paymentCards.getSelectedItem();
-            if (selectedCard == null) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Veuillez sélectionner une carte de paiement.",
-                    "Carte requise",
-                    JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
-    		
-    		// MISE A JOUR DU STATIONNEMENT
-			this.serviceSQL.updateStationnementEnCours(this.idStationnement, this.dateDepart, "TERMINE");
-			
-    		String ref = generateReference(
-    	            this.typeStationnement,
-    	            this.dateArrivee,
-    	            this.contact.getIdContact(),
-    	            this.location.getIdLocation()
-    	        );
-	    	Transaction transaction = new Transaction("PONCTUEL",
-	    			(int) montant * 100,
-	    			ref, 
-	    			new Date(), 
-	    			this.serviceSQL.selectPaymentCardById(selectedCard.getIdPaymendCard()));
-	    	
-	    	this.serviceSQL.insertTransaction(transaction);
-	    	
-	    	parent.hideStationnementEnCoursButton();
-	    	
-	    	parent.showView("ParkingManager");
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-    
 
+    public Contact getContact() {
+        return contact;
     }
-    
-    private String generateReference(String typeStationnement, Date dateArrivee, int idContact, int idLocation) {
 
-        // Type : P ou V
-        char type = (typeStationnement.equals("Stationnement en Parking")) ? 'P' : 'V';
-
-        // Date au format AAAAMMJJ
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-        String date = sdf.format(dateArrivee);
-
-        // Random entre 000 et 999
-        int random = (int) (Math.random() * 1000);
-        String randomStr = String.format("%03d", random);
-
-        // Construction
-        return "TR" + type + "-" + date + "-" + idContact + idLocation + "-" + randomStr;
+    public String getTypeStationnement() {
+        return typeStationnement;
     }
-    
-    private void loadPaymentCards() throws SQLException {
-    	this.paymentCards.removeAllItems();
 
-        List<PaymentCard> cartes = this.serviceSQL.selectPaymentCardsByContactId(this.contact.getIdContact());
+    public Location getLoc() {
+        return this.location;
+    }
 
-        if (cartes == null || cartes.isEmpty()) {
-            // Pas de cartes : on laisse la combo vide et on affiche un message
-            this.paymentCards.addItem(null);
-            this.paymentCards.setRenderer(new DefaultListCellRenderer() {
-                @Override
-                public Component getListCellRendererComponent(JList<?> list, Object value,
-                                                              int index, boolean isSelected, boolean cellHasFocus) {
-                    super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                    setText("Aucune carte enregistrée");
-                    return this;
-                }
-            });
-            this.paymentCards.setEnabled(false);
-            return;
-        }
+    public Date getDateArrivee() {
+        return dateArrivee;
+    }
 
-        // Ajouter les cartes
-        for (PaymentCard card : cartes) {
-        	this.paymentCards.addItem(card);
-        }
+    public Date getDateDepart() {
+        return dateDepart;
+    }
 
-        // Renderer pour afficher : **** **** **** 4321 (Nom Titulaire)
-        this.paymentCards.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value,
-                                                          int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+    public double getMontant() {
+        return montant;
+    }
 
-                if (value == null) {
-                    setText("Sélectionnez une carte");
-                } else if (value instanceof PaymentCard) {
-                    PaymentCard card = (PaymentCard) value;
-                    String quatreDerniers = card.getLast4();
-                    String titulaire = card.getHolderName();
-                    setText("**** **** **** " + quatreDerniers + " (" + titulaire + ")");
-                }
-                return this;
-            }
-        });
+    public int getIdStationnement() {
+        return idStationnement;
+    }
 
-        this.paymentCards.setSelectedIndex(-1);
+    public ParkingManager getParentFrame() {
+        return parent;
+    }
+
+
+    public void showMessage(String msg, String title, int type) {
+        JOptionPane.showMessageDialog(this, msg, title, type);
     }
 
 }

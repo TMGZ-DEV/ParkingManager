@@ -8,21 +8,20 @@ import javax.swing.JOptionPane;
 
 import models.Contact;
 import models.PaymentCard;
+import models.dao.DaoPaymentCard;
 import services.CardService;
-import services.SQLService;
 import views.profile.PaymentMethodAddDialog;
 
 public class PaymentMethodAddController implements ActionListener {
 
 	private PaymentMethodAddDialog view;
-    private SQLService serviceSQL;
     private Contact contact;
+    private DaoPaymentCard daoPaymentCard;
     
-    public PaymentMethodAddController(PaymentMethodAddDialog view,
-            SQLService serviceSQL,Contact contact) {
+    public PaymentMethodAddController(PaymentMethodAddDialog view, Contact contact) {
     	this.view = view;
-    	this.serviceSQL = serviceSQL;
     	this.contact = contact;
+    	this.daoPaymentCard = new DaoPaymentCard();
     }
     
     @Override
@@ -31,6 +30,9 @@ public class PaymentMethodAddController implements ActionListener {
 
         if ("Ajouter".equals(cmd)) {
             Add();
+        }
+        if ("Annuler".equals(cmd)) {
+        	this.view.closeDialog();
         }
     }
     
@@ -85,10 +87,10 @@ public class PaymentMethodAddController implements ActionListener {
                     holder,
                     token,
                     "ACTIVE",
-                    this.contact
+                    this.contact.getIdContact()
             );
 
-            serviceSQL.insertPaymentCard(contact.getIdContact(), card);
+            this.daoPaymentCard.create(card);
 
             view.setSaved(true);
             view.showMessage(

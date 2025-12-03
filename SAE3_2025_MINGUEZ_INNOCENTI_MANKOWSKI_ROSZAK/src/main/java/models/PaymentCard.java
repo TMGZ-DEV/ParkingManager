@@ -2,7 +2,7 @@ package models;
 
 public class PaymentCard {
 
-	private int _idPaymendCard;
+	private int _idPaymentCard;
 	private String _brandCard;
 	private String _last4;
 	private int _expMonth;
@@ -10,11 +10,11 @@ public class PaymentCard {
 	private String _holderName;
 	private String _token;
 	private String _status;
-	private Contact _contact;
+	private int _idContact;
 	
-	public PaymentCard(int idPaymendCard, String brandCard, String last4, int expMonth, int expYear,
-			String holderName, String token, String status, Contact contact) {
-		this._idPaymendCard = idPaymendCard;
+	public PaymentCard(int idPaymentCard, String brandCard, String last4, int expMonth, int expYear,
+			String holderName, String token, String status, int idContact) {
+		this._idPaymentCard = idPaymentCard;
 		this._brandCard = brandCard;
 		this._last4 = last4;
 		this._expMonth = expMonth;
@@ -22,11 +22,11 @@ public class PaymentCard {
 		this._holderName = holderName;
 		this._token = token;
 		this._status = status;
-		this._contact = contact;
+		this._idContact = idContact;
 	}
 	
 	public PaymentCard(String brandCard, String last4, int expMonth, int expYear,
-			String holderName, String token, String status, Contact contact) {
+			String holderName, String token, String status, int idContact) {
 		this._brandCard = brandCard;
 		this._last4 = last4;
 		this._expMonth = expMonth;
@@ -34,11 +34,11 @@ public class PaymentCard {
 		this._holderName = holderName;
 		this._token = token;
 		this._status = status;
-		this._contact = contact;
+		this._idContact = idContact;
 	}
 
-	public int getIdPaymendCard() {
-		return this._idPaymendCard;
+	public int getIdPaymentCard() {
+		return this._idPaymentCard;
 	}
 
 	public String getBrandCard() {
@@ -69,8 +69,8 @@ public class PaymentCard {
 		return this._status;
 	}
 
-	public Contact getContact() {
-		return _contact;
+	public int getIdContact() {
+		return _idContact;
 	}
 
 	

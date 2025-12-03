@@ -9,20 +9,20 @@ import javax.swing.JOptionPane;
 
 import models.Contact;
 import models.Vehicle;
+import models.dao.DaoVehicle;
 import models.enums.VehicleType;
-import services.SQLService;
 import views.profile.VehicleAddDialog;
 
 public class VehicleAddController implements ActionListener {
 
 	private VehicleAddDialog view;
-    private SQLService serviceSQL;
     private Contact contact;
+    private DaoVehicle daoVehicle;
     
-    public VehicleAddController(VehicleAddDialog view, SQLService serviceSQL, Contact contact) {
+    public VehicleAddController(VehicleAddDialog view, Contact contact) {
         this.view = view;
-        this.serviceSQL = serviceSQL;
         this.contact = contact;
+        this.daoVehicle = new DaoVehicle();
     }
 
     @Override
@@ -62,18 +62,18 @@ public class VehicleAddController implements ActionListener {
         }
 
         try {
-            List<Vehicle> vehicules = serviceSQL.selectVehiclesByContact(contact);
+            List<Vehicle> vehicules = this.daoVehicle.findByIdContact(Integer.toString(this.contact.getIdContact()));
             int defaut = vehicules.isEmpty() ? 1 : 0;
 
             Vehicle vehicle = new Vehicle(
                     immatriculation.toUpperCase(),
                     hauteur,
                     type,
-                    contact,
+                    this.contact.getIdContact(),
                     defaut
             );
 
-            serviceSQL.insertVehicle(vehicle);
+            this.daoVehicle.create(vehicle);
 
             view.showMessage(
                     "Véhicule ajouté avec succès !",
@@ -82,18 +82,10 @@ public class VehicleAddController implements ActionListener {
             );
 
             view.closeDialog();
-
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-            view.showMessage(
-                    "Erreur lors de l'ajout du véhicule : " + ex.getMessage(),
-                    "Erreur",
-                    JOptionPane.ERROR_MESSAGE
-            );
         } catch (Exception ex) {
             ex.printStackTrace();
             view.showMessage(
-                    "Erreur inattendue lors de l'ajout du véhicule.",
+                    "Erreur inattendue lors de l'ajout du véhicule : " + ex.getMessage(),
                     "Erreur",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -102,7 +94,7 @@ public class VehicleAddController implements ActionListener {
 
     // Optionnel : si tu veux garder la logique de "hasVehicle" côté contrôleur
     public boolean hasVehicle() throws SQLException {
-        List<Vehicle> vehicules = serviceSQL.selectVehiclesByContact(contact);
+        List<Vehicle> vehicules = this.daoVehicle.findByIdContact(Integer.toString(this.contact.getIdContact()));
         return !vehicules.isEmpty();
     }
 }

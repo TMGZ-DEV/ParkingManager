@@ -1,8 +1,6 @@
 package views.profile;
 
 import views.ParkingManager;
-import services.SQLService;
-
 import models.Contact;
 import javax.swing.*;
 import javax.swing.border.*;
@@ -45,7 +43,7 @@ public class Profile extends JPanel {
     private DefaultTableModel paymentsModel, transactionsModel;
     private JButton btnAddCard, btnEditCard, btnDeleteCard, btnSwitchStatus;
 
-    public Profile(ParkingManager parent, SQLService serviceSQL, Contact contact) {
+    public Profile(ParkingManager parent, Contact contact) {
         this.contact = contact;
 
         setLayout(new BorderLayout());
@@ -56,7 +54,7 @@ public class Profile extends JPanel {
         this.scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
         add(scrollPane, BorderLayout.CENTER);
 
-        ProfileController controller = new ProfileController(this, serviceSQL, contact);
+        ProfileController controller = new ProfileController(this, contact);
         
         // Bouton Compte
         btnEdit.addActionListener(controller);
@@ -193,7 +191,7 @@ public class Profile extends JPanel {
         this.txtLastName = createStyledTextField(contact.getLastName());
         this.txtPhone = createStyledTextField(contact.getPhone());
         this.txtMail = createStyledTextField(contact.getMail());
-        this.txtAdress = createStyledTextField(contact.getAdress());
+        this.txtAdress = createStyledTextField(contact.getAddress());
         this.txtCP = createStyledTextField(contact.getPostalCode());
         this.txtCity = createStyledTextField(contact.getCity());
         
@@ -369,7 +367,7 @@ public class Profile extends JPanel {
         btnEditCard.setEnabled(false);
         
         btnDeleteCard = new JButton("Supprimer");
-        btnDeleteCard.setActionCommand("Supprimer Carte ");
+        btnDeleteCard.setActionCommand("Supprimer Carte");
         styleButton(btnDeleteCard, new Color(244, 67, 54), Color.WHITE);
         btnDeleteCard.setEnabled(false);
         
@@ -477,7 +475,7 @@ public class Profile extends JPanel {
     	this.txtLastName.setText(contact.getLastName());
     	this.txtPhone.setText(contact.getPhone());
     	this.txtMail.setText(contact.getMail());
-    	this.txtAdress.setText(contact.getAdress());
+    	this.txtAdress.setText(contact.getAddress());
     	this.txtCP.setText(contact.getPostalCode());
     	this.txtCity.setText(contact.getCity());
         buildSelectCountry();

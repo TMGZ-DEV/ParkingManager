@@ -5,18 +5,18 @@ import java.awt.event.ActionListener;
 import java.sql.SQLException;
 
 import models.Contact;
+import models.dao.DaoContact;
 import services.PasswordService;
-import services.SQLService;
 import views.log.ForgotPassword;
 
 public class ForgotPasswordController implements ActionListener {
 
 	private ForgotPassword view;
-	private SQLService serviceSQL;
+	private DaoContact dao;
 	
-	public ForgotPasswordController(ForgotPassword view, SQLService serviceSQL) {
+	public ForgotPasswordController(ForgotPassword view) {
 		this.view = view;
-		this.serviceSQL = serviceSQL;
+		this.dao = new DaoContact();
 	}
 	
 	@Override
@@ -46,7 +46,7 @@ public class ForgotPasswordController implements ActionListener {
 	        }
 
 	        try {
-	            Contact contact = serviceSQL.selectContactByMail(mail);
+	            Contact contact = this.dao.findByMail(mail);
 	            if (contact == null) {
 	                view.showMessage("Aucun compte trouvé avec cet email !");
 	                return;
@@ -62,13 +62,14 @@ public class ForgotPasswordController implements ActionListener {
 	                    contact.getPhone(),
 	                    contact.getMail(),
 	                    newHashed,
-	                    contact.getAdress(),
+	                    contact.getAddress(),
 	                    contact.getPostalCode(),
 	                    contact.getCity(),
 	                    contact.getCountry()
 	            );
 
-	            serviceSQL.updateContact(updated);
+	            
+	            this.dao.update(updated);
 	            view.showMessage("Mot de passe mis à jour avec succès !");
 	            view.closeDialog();
 

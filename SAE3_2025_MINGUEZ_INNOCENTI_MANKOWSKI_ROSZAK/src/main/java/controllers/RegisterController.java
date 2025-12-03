@@ -6,9 +6,9 @@ import java.sql.SQLException;
 
 import models.Contact;
 import models.Register;
+import models.dao.DaoContact;
 import services.ConnectionService;
 import services.PasswordService;
-import services.SQLService;
 import views.ParkingManager;
 import views.log.LoginView;
 import views.log.RegisterView;
@@ -16,11 +16,9 @@ import views.log.RegisterView;
 public class RegisterController implements ActionListener {
 
 	private RegisterView view;
-	private SQLService serviceSQL;
 	
-	public RegisterController(RegisterView view, SQLService serviceSQL) {
+	public RegisterController(RegisterView view) {
 		this.view = view;
-		this.serviceSQL = serviceSQL;
 	}
 
 	@Override
@@ -48,7 +46,7 @@ public class RegisterController implements ActionListener {
 	
 	// ---------- NAVIGATION : retour à la page Login ----------
     private void GoToLogin() {
-        MainController.switchTo(new LoginView(serviceSQL), false);
+        MainController.switchTo(new LoginView(), false);
     }
 
     // ---------- LOGIQUE DE CRÉATION DE COMPTE ----------
@@ -74,7 +72,7 @@ public class RegisterController implements ActionListener {
 
         try {
             // Vérifier que le mail n'existe pas déjà
-            if (ConnectionService.registerNotExist(serviceSQL, mail)) {
+            if (ConnectionService.registerNotExist(mail)) {
 
                 Contact contact = new Contact(
                         lastName,
@@ -84,10 +82,11 @@ public class RegisterController implements ActionListener {
                         PasswordService.hashPassword(pass.trim())
                 );
 
-                serviceSQL.insertContact(contact);
+                DaoContact dao = new DaoContact();
+                dao.create(contact);
 
                 // On ouvre directement l'app principale
-                new ParkingManager(serviceSQL, contact);
+                new ParkingManager(contact);
                 view.closeWindow();
 
             } else {
@@ -102,9 +101,11 @@ public class RegisterController implements ActionListener {
     // ---------- LOGIN ADMIN TEMPORAIRE ----------
     private void AdminLogin() {
         try {
-            if (ConnectionService.loginIsOk(serviceSQL, "admin", "$iutinfo")) {
-                Contact contact = serviceSQL.selectContactByMail("admin");
-                new ParkingManager(serviceSQL, contact);
+            if (ConnectionService.loginIsOk("admin", "$iutinfo")) {
+            	DaoContact dao = new DaoContact();
+                Contact contact = dao.findByMail("admin");
+                ParkingManager parent = new ParkingManager(contact);
+                parent.setVisible(true);
                 view.closeWindow();
             } else {
                 view.showMessage("Le compte n'existe pas !");

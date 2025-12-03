@@ -9,8 +9,6 @@ import javax.swing.SwingConstants;
 
 import controllers.ParkingManagerController;
 import models.Contact;
-import services.SQLService;
-
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JMenu;
@@ -42,7 +40,7 @@ public class ParkingManager extends JFrame {
 	private JMenu menuStationnementEnCours;
 	private JMenu menuMenu;
 	
-	public ParkingManager(SQLService serviceSQL, Contact contact) throws SQLException {
+	public ParkingManager(Contact contact) throws SQLException {
 		
 		setTitle("Gestionnaire de Parking");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -180,7 +178,7 @@ public class ParkingManager extends JFrame {
 
         // --------- Création du contrôleur et enregistrement des listeners ----------
         ParkingManagerController controller =
-                new ParkingManagerController(this, serviceSQL, contact);
+                new ParkingManagerController(this, contact);
 
         menuMenu.addMouseListener(controller);
         menuExit.addActionListener(controller);

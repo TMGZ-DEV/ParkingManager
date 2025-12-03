@@ -6,7 +6,6 @@ import java.awt.Toolkit;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-import services.SQLService;
 import views.log.RegisterView;
 
 public class MainController {
@@ -19,11 +18,11 @@ public class MainController {
 	// ==============================================================
     // === INITIALISATION DE LA FENÊTRE PRINCIPALE ===
     // ==============================================================
-    public static void initialize(SQLService serviceSQL) {
+    public static void initialize() {
         frame = new JFrame("Gestion Parking");
         frame.setResizable(false);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.getContentPane().add(new RegisterView(serviceSQL));
+        frame.getContentPane().add(new RegisterView());
         frame.setSize(640, 780);
         center(frame);
         frame.setVisible(true);

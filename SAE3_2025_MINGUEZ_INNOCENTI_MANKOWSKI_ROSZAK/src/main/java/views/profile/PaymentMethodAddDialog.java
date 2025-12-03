@@ -1,6 +1,5 @@
 package views.profile;
 
-import services.SQLService;
 import models.Contact;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -13,7 +12,6 @@ public class PaymentMethodAddDialog extends JDialog {
 
 	private static final long serialVersionUID = 1L;
 	
-	private final SQLService serviceSQL;
     private final Contact contact;
 
     private JTextField txtHolder;
@@ -27,9 +25,8 @@ public class PaymentMethodAddDialog extends JDialog {
     
     private boolean saved = false;
 
-    public PaymentMethodAddDialog(Profile profile, Contact contact, SQLService serviceSQL) {
+    public PaymentMethodAddDialog(Profile profile, Contact contact) {
         super(SwingUtilities.getWindowAncestor(profile), "Ajouter une carte de paiement", ModalityType.APPLICATION_MODAL);
-        this.serviceSQL = serviceSQL;
         this.contact = contact;
 
         loadContentPane();
@@ -37,9 +34,10 @@ public class PaymentMethodAddDialog extends JDialog {
         setLocationRelativeTo(profile);
         
         PaymentMethodAddController controller =
-                new PaymentMethodAddController(this, serviceSQL, contact);
+                new PaymentMethodAddController(this, contact);
 
         btnSave.addActionListener(controller);
+        btnCancel.addActionListener(controller);
     }
 
     private void loadContentPane() {
@@ -155,10 +153,6 @@ public class PaymentMethodAddDialog extends JDialog {
 
     public JTextField getTxtCvc() {
         return txtCvc;
-    }
-
-    public SQLService getServiceSQL() {
-        return serviceSQL;
     }
 
     public Contact getContact() {

@@ -15,7 +15,6 @@ import javax.swing.event.ChangeListener;
 import models.Contact;
 import models.Location;
 import models.Vehicle;
-import services.SQLService;
 import views.ParkingManager;
 import views.park.PaiementPanel;
 import views.park.StationnementEnCours;
@@ -26,7 +25,6 @@ public class StationnementEnCoursController implements ActionListener, ChangeLis
 
     private StationnementEnCours view;
     private ParkingManager parent;
-    private SQLService serviceSQL;
     private Contact contact;
     private Vehicle vehicule;
     private Location location;
@@ -34,11 +32,10 @@ public class StationnementEnCoursController implements ActionListener, ChangeLis
     private int idStationnement;
     
     public StationnementEnCoursController(StationnementEnCours view, ParkingManager parent,
-    		SQLService serviceSQL, Contact contact, String typeStationnement, int idStationnement, 
+    		Contact contact, String typeStationnement, int idStationnement, 
     		Vehicle vehicule, Location location, Date dateArrivee, int dureeEstimee) {
     	this.view = view;
     	this.parent = parent;
-    	this.serviceSQL = serviceSQL;
     	this.contact = contact;
     	this.idStationnement = idStationnement;
     	this.vehicule = vehicule;
@@ -179,7 +176,6 @@ public class StationnementEnCoursController implements ActionListener, ChangeLis
         if (confirm == JOptionPane.YES_OPTION) {
             PaiementPanel paiementPanel = new PaiementPanel(
 			        parent,
-			        serviceSQL,
 			        contact,
 			        "Paiement",
 			        vehicule,

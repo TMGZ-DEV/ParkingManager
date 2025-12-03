@@ -4,7 +4,6 @@ import java.awt.*;
 import javax.swing.*;
 
 import controllers.LoginController;
-import services.SQLService;
 import views.refactor.JButton;
 import views.refactor.JLabel;
 import views.refactor.JPasswordField;
@@ -22,7 +21,7 @@ public class LoginView extends JPanel {
     private JButton loginButton;
     private JButton createAccButton;
 	
-    public LoginView(SQLService serviceSQL) {
+    public LoginView() {
 
     	setPreferredSize(new Dimension(660, 580));
         setLayout(new BorderLayout(0, 20));
@@ -42,7 +41,7 @@ public class LoginView extends JPanel {
         JPanel buttonPanel = buildButtonPanel();
         add(buttonPanel, BorderLayout.SOUTH);
         
-        LoginController controller = new LoginController(this, serviceSQL);
+        LoginController controller = new LoginController(this);
         loginButton.addActionListener(controller);
         createAccButton.addActionListener(controller);
         forgotPwdLink.addMouseListener(controller.getForgotPasswordMouseListener());

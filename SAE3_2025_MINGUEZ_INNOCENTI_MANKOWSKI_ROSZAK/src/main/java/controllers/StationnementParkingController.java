@@ -14,7 +14,9 @@ import models.Contact;
 import models.Location;
 import models.Park;
 import models.Vehicle;
-import services.SQLService;
+import models.dao.DaoLocation;
+import models.dao.DaoPark;
+import models.dao.DaoVehicle;
 import views.ParkingManager;
 import views.park.StationnementEnCours;
 import views.park.StationnementParking;
@@ -23,17 +25,20 @@ public class StationnementParkingController implements ActionListener {
 
 	private StationnementParking view;
 	private ParkingManager parent;
-	private SQLService serviceSQL;
 	private Contact contact;
+	private DaoLocation daoLocation;
+	private DaoVehicle daoVehicle;
+	private DaoPark daoPark;
 	
 	private boolean statutEvents = false;
 	
-	public StationnementParkingController(StationnementParking view,
-			ParkingManager parent, SQLService serviceSQL, Contact contact) {
+	public StationnementParkingController(StationnementParking view, ParkingManager parent, Contact contact) {
 		this.view = view;
 		this.parent = parent;
-		this.serviceSQL = serviceSQL;
 		this.contact = contact;
+		this.daoLocation = new DaoLocation();
+		this.daoVehicle = new DaoVehicle();
+		this.daoPark = new DaoPark();
 		
 		try {
             statutEvents = true;
@@ -70,7 +75,7 @@ public class StationnementParkingController implements ActionListener {
         combo.removeAllItems();
         combo.addItem("Sélectionnez un véhicule");
 
-        List<Vehicle> vehicules = serviceSQL.selectVehiclesByContact(contact);
+        List<Vehicle> vehicules = this.daoVehicle.findByIdContact(Integer.toString(this.contact.getIdContact()));
         for (Vehicle v : vehicules) {
             combo.addItem(v.getImmat());
         }
@@ -82,7 +87,7 @@ public class StationnementParkingController implements ActionListener {
         combo.removeAllItems();
         combo.addItem("Sélectionnez un parking");
 
-        List<Location> parkings = serviceSQL.selectParkings();
+        List<Location> parkings = daoLocation.findAllParking();
         for (Location p : parkings) {
             combo.addItem(p.getLabel());
         }
@@ -108,7 +113,7 @@ public class StationnementParkingController implements ActionListener {
 
     private void commencerStationnement() {
         try {
-            Park parkEnCours = serviceSQL.selectParkEnCours(contact);
+            Park parkEnCours = this.daoPark.findInProgress(Integer.toString(this.contact.getIdContact()));
 
             if (parkEnCours != null) {
                 view.showMessage(
@@ -154,26 +159,25 @@ public class StationnementParkingController implements ActionListener {
         Date arrivee = new Date();
 
         try {
-            int idLocation = serviceSQL.selectLocationByName(parking).getIdLocation();
+            int idLocation = this.daoLocation.findByName(parking).getIdLocation();
 
-            int idStationnement = serviceSQL.insertStationnementLocation(
+            int idStationnement = this.daoPark.create(
                     vehicule,
-                    arrivee,
-                    1,      // type = parking ?
-                    1,      // état ?
-                    idLocation
+                    arrivee.toString(),
+                    "1",
+                    "1",
+                    Integer.toString(idLocation)
             );
 
             parent.showStationnementEnCoursButton();
 
             StationnementEnCours sec = new StationnementEnCours(
                     parent,
-                    serviceSQL,
                     contact,
                     "Stationnement en parking",
                     idStationnement,
-                    serviceSQL.selectVehicleByImmat(vehicule, contact),
-                    serviceSQL.selectLocationByName(parking),
+                    this.daoVehicle.findById(vehicule, Integer.toString(this.contact.getIdContact())),
+                    this.daoLocation.findByName(parking),
                     arrivee,
                     60
             );

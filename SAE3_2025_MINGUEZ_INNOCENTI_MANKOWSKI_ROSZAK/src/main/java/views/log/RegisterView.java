@@ -4,7 +4,6 @@ import java.awt.*;
 import javax.swing.*;
 
 import controllers.RegisterController;
-import services.SQLService;
 import views.refactor.JButton;
 import views.refactor.JLabel;
 import views.refactor.JPasswordField;
@@ -24,7 +23,7 @@ public class RegisterView extends JPanel {
     private JButton createAccButton;
     private JButton adminButton;
 	
-    public RegisterView(SQLService serviceSQL) {
+    public RegisterView() {
         
     	setPreferredSize(new Dimension(640, 780));
         setLayout(new BorderLayout(0, 20));
@@ -38,14 +37,14 @@ public class RegisterView extends JPanel {
         add(title, BorderLayout.NORTH);
 
         // === FORMULAIRE DANS UNE "CARTE" ===
-        JPanel card = buildFormCard(serviceSQL);
+        JPanel card = buildFormCard();
         add(card, BorderLayout.CENTER);
 
         // === BOUTONS (en dessous du cadre) ===
-        JPanel buttonPanel = buildButtonPanel(serviceSQL, card);
+        JPanel buttonPanel = buildButtonPanel(card);
         add(buttonPanel, BorderLayout.SOUTH);
         
-        RegisterController controller = new RegisterController(this, serviceSQL);
+        RegisterController controller = new RegisterController(this);
 
         loginButton.addActionListener(controller);
         createAccButton.addActionListener(controller);
@@ -56,7 +55,7 @@ public class RegisterView extends JPanel {
     // === CONSTRUCTION DU FORMULAIRE DANS UN CADRE ===
     // ==============================================================
 
-    private JPanel buildFormCard(SQLService serviceSQL) {
+    private JPanel buildFormCard() {
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBackground(Color.WHITE);
 
@@ -121,7 +120,7 @@ public class RegisterView extends JPanel {
     // === PANNEAU DES BOUTONS ===
     // ==============================================================
 
-    private JPanel buildButtonPanel(SQLService serviceSQL, JPanel card) {
+    private JPanel buildButtonPanel(JPanel card) {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 15));
         panel.setBackground(Color.WHITE);
         

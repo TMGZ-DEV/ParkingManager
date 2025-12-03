@@ -1,7 +1,5 @@
 package views.profile;
 
-import services.SQLService;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
@@ -13,7 +11,6 @@ public class PaymentMethodEditDialog extends JDialog {
 
 	private static final long serialVersionUID = 1L;
 	
-	private final SQLService serviceSQL;
     private final int idPaymentMethod;
 
     private JTextField txtBrand;
@@ -27,12 +24,10 @@ public class PaymentMethodEditDialog extends JDialog {
     
     private boolean saved = false;
 
-    public PaymentMethodEditDialog(Profile profile, SQLService serviceSQL,
-                                   int idPaymentMethod, String brand, String masked,
+    public PaymentMethodEditDialog(Profile profile, int idPaymentMethod, String brand, String masked,
                                    int expMonth, int expYear, String status) {
 
         super(SwingUtilities.getWindowAncestor(profile), "Modifier une carte de paiement", ModalityType.APPLICATION_MODAL);
-        this.serviceSQL = serviceSQL;
         this.idPaymentMethod = idPaymentMethod;
 
         loadContentPane(brand, masked, expMonth, expYear, status);
@@ -40,7 +35,7 @@ public class PaymentMethodEditDialog extends JDialog {
         setLocationRelativeTo(profile);
         
         PaymentMethodEditController controller =
-                new PaymentMethodEditController(this, serviceSQL, idPaymentMethod);
+                new PaymentMethodEditController(this, idPaymentMethod);
 
         btnSave.addActionListener(controller);
     }
@@ -166,10 +161,6 @@ public class PaymentMethodEditDialog extends JDialog {
 
     public JComboBox<String> getCmbStatus() {
         return cmbStatus;
-    }
-
-    public SQLService getServiceSQL() {
-        return serviceSQL;
     }
 
     public int getIdPaymentMethod() {

@@ -12,7 +12,6 @@ import controllers.StationnementEnCoursController;
 import models.Contact;
 import models.Location;
 import models.Vehicle;
-import services.SQLService;
 import views.ParkingManager;
 
 public class StationnementEnCours extends JPanel {
@@ -20,7 +19,6 @@ public class StationnementEnCours extends JPanel {
     private static final long serialVersionUID = 1L;
     
     private ParkingManager parent;
-    private SQLService serviceSQL;
     private Contact contact;
     
     private Vehicle vehicule;
@@ -39,10 +37,9 @@ public class StationnementEnCours extends JPanel {
     private JScrollPane scrollPane;
     
     // Constructeur Stationnement en Cours
-    public StationnementEnCours(ParkingManager parent, SQLService serviceSQL, Contact contact, String type, 
+    public StationnementEnCours(ParkingManager parent,Contact contact, String type, 
    		 int idStationnement, Vehicle vehicule, Location location, Date dateArrivee, int dureeEstimee) {
     	this.parent = parent;
-    	this.serviceSQL = serviceSQL;
     	this.contact = contact;
     	this.vehicule = vehicule;
     	this.location = location;
@@ -61,7 +58,7 @@ public class StationnementEnCours extends JPanel {
        	
        	StationnementEnCoursController controller =
                 new StationnementEnCoursController(
-                        this, parent, serviceSQL, contact,
+                        this, parent, contact,
                         typeStationnement, idStationnement,
                         vehicule, location, dateArrivee, dureeEstimee
                 );
@@ -256,10 +253,6 @@ public class StationnementEnCours extends JPanel {
 
     public ParkingManager getParentFrame() {
         return parent;
-    }
-
-    public SQLService getServiceSQL() {
-        return serviceSQL;
     }
 
     public Contact getContact() {

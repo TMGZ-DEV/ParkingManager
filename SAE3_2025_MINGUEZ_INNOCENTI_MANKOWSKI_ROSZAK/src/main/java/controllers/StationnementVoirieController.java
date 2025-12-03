@@ -12,9 +12,12 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import models.Contact;
+import models.Location;
 import models.Park;
 import models.Vehicle;
-import services.SQLService;
+import models.dao.DaoLocation;
+import models.dao.DaoPark;
+import models.dao.DaoVehicle;
 import services.TarifService;
 import views.ParkingManager;
 import views.park.StationnementEnCours;
@@ -24,21 +27,25 @@ public class StationnementVoirieController implements ActionListener, ChangeList
 
 	private final StationnementVoirie view;
     private final ParkingManager parent;
-    private final SQLService serviceSQL;
     private final Contact contact;
+    private DaoLocation daoLocation;
+    private DaoVehicle daoVehicle;
+    private DaoPark daoPark;
     
     private double dureeEstimee;
     private int dureeMinutes;
     
-    public StationnementVoirieController(StationnementVoirie view, ParkingManager parent, SQLService serviceSQL, Contact contact) {
+    public StationnementVoirieController(StationnementVoirie view, ParkingManager parent, Contact contact) {
     	this.view = view;
         this.parent = parent;
-        this.serviceSQL = serviceSQL;
         this.contact = contact;
+        this.daoLocation = new DaoLocation();
+        this.daoVehicle = new DaoVehicle();
         
         // Chargement initial des véhicules
         try {
             loadVehicules();
+            loadAreas();
         } catch (SQLException e) {
             e.printStackTrace();
             view.showMessage("Erreur lors du chargement des véhicules : " + e.getMessage(),
@@ -68,16 +75,28 @@ public class StationnementVoirieController implements ActionListener, ChangeList
         }
     }
     
- // ---------- Chargement véhicules ----------
+ // ---------- Chargement véhicules et zones ----------
 
     private void loadVehicules() throws SQLException {
         JComboBox<String> combo = view.getVehiculeCmbb();
         combo.removeAllItems();
         combo.addItem("Sélectionnez un véhicule");
 
-        List<Vehicle> vehicules = serviceSQL.selectVehiclesByContact(contact);
+        List<Vehicle> vehicules = this.daoVehicle.findByIdContact(Integer.toString(this.contact.getIdContact()));
         for (Vehicle v : vehicules) {
             combo.addItem(v.getImmat());
+        }
+        combo.setSelectedIndex(0);
+    }
+    
+    private void loadAreas() throws SQLException {
+        JComboBox<String> combo = view.getZoneCmbb();
+        combo.removeAllItems();
+        combo.addItem("Sélectionnez un parking");
+
+        List<Location> areas = this.daoLocation.findAllArea();
+        for (Location a : areas) {
+            combo.addItem(a.getLabel());
         }
         combo.setSelectedIndex(0);
     }
@@ -129,7 +148,7 @@ public class StationnementVoirieController implements ActionListener, ChangeList
 
     private void commencerStationnement() {
         try {
-            Park parkEnCours = serviceSQL.selectParkEnCours(contact);
+            Park parkEnCours = this.daoPark.findInProgress(Integer.toString(this.contact.getIdContact()));
 
             if (parkEnCours != null) {
                 view.showMessage(
@@ -174,26 +193,25 @@ public class StationnementVoirieController implements ActionListener, ChangeList
         Date arrivee = new Date();
 
         try {
-            int idLocation = serviceSQL.selectLocationByName(zone).getIdLocation();
+            int idLocation = this.daoLocation.findByName(zone).getIdLocation();
 
-            int idStationnement = serviceSQL.insertStationnementLocation(
+            int idStationnement = this.daoPark.create(
                     vehicule,
-                    arrivee,
-                    dureeMinutes,
-                    0,              // type voirie
-                    idLocation
+                    arrivee.toString(),
+                    Integer.toString(dureeMinutes),
+                    "0",
+                    Integer.toString(idLocation)
             );
 
             parent.showStationnementEnCoursButton();
 
             StationnementEnCours sec = new StationnementEnCours(
                     parent,
-                    serviceSQL,
                     contact,
                     "Stationnement en voirie",
                     idStationnement,
-                    serviceSQL.selectVehicleByImmat(vehicule, contact),
-                    serviceSQL.selectLocationByName(zone),
+                    this.daoVehicle.findById(vehicule, Integer.toString(this.contact.getIdContact())),
+                    this.daoLocation.findByName(zone),
                     arrivee,
                     dureeMinutes
             );
