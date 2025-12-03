@@ -1,18 +1,19 @@
 package views.log;
 
 import java.awt.*;
-import java.awt.event.*;
-import java.sql.SQLException;
 import javax.swing.*;
 
-import services.PasswordService;
-import services.SQLService;
-import models.Contact;
+import controllers.ForgotPasswordController;
 
 @SuppressWarnings("serial")
 public class ForgotPassword extends JDialog {
 
-    public ForgotPassword(SQLService serviceSQL) {
+	private JTextField mail;
+    private JPasswordField newPwd;
+    private JPasswordField confirmPwd;
+    private JButton btnChange;
+	
+    public ForgotPassword() {
         setTitle("Réinitialiser le mot de passe");
         setModal(true);
         setSize(420, 360);
@@ -42,15 +43,15 @@ public class ForgotPassword extends JDialog {
         // === CHAMP EMAIL ===
         panel.add(new JLabel("Adresse mail :"), gbc);
         gbc.gridx = 1;
-        JTextField mailField = new JTextField(20);
-        panel.add(mailField, gbc);
+        mail = new JTextField(20);
+        panel.add(mail, gbc);
         gbc.gridy++;
         gbc.gridx = 0;
 
         // === NOUVEAU MOT DE PASSE ===
         panel.add(new JLabel("Nouveau mot de passe :"), gbc);
         gbc.gridx = 1;
-        JPasswordField newPwd = new JPasswordField(20);
+        newPwd = new JPasswordField(20);
         panel.add(newPwd, gbc);
         gbc.gridy++;
         gbc.gridx = 0;
@@ -58,16 +59,17 @@ public class ForgotPassword extends JDialog {
         // === CONFIRMATION MOT DE PASSE ===
         panel.add(new JLabel("Confirmez le mot de passe :"), gbc);
         gbc.gridx = 1;
-        JPasswordField confirmPwd = new JPasswordField(20);
+        confirmPwd = new JPasswordField(20);
         panel.add(confirmPwd, gbc);
         gbc.gridy++;
         gbc.gridx = 0;
 
         // === BOUTON VALIDATION ===
-        JButton btnChange = new JButton("Changer le mot de passe");
+        btnChange = new JButton("Changer le mot de passe");
         btnChange.setBackground(new Color(0, 0, 200));
         btnChange.setForeground(Color.WHITE);
         btnChange.setFocusPainted(false);
+        btnChange.setActionCommand("Change Password");
 
         gbc.gridwidth = 2;
         gbc.gridx = 0;
@@ -76,54 +78,31 @@ public class ForgotPassword extends JDialog {
 
         add(panel, BorderLayout.CENTER);
 
-        // === ACTION DU BOUTON ===
-        btnChange.addActionListener(e -> {
-            String mail = mailField.getText().trim();
-            String pass1 = new String(newPwd.getPassword()).trim();
-            String pass2 = new String(confirmPwd.getPassword()).trim();
-
-            if (mail.isEmpty() || pass1.isEmpty() || pass2.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs !");
-                return;
-            }
-
-            if (!pass1.equals(pass2)) {
-                JOptionPane.showMessageDialog(this, "Les mots de passe ne correspondent pas !");
-                return;
-            }
-
-            try {
-                Contact contact = serviceSQL.getContactById(mail);
-                if (contact == null) {
-                    JOptionPane.showMessageDialog(this, "Aucun compte trouvé avec cet email !");
-                    return;
-                }
-
-                // Hash du nouveau mot de passe
-                String newHashed = PasswordService.hashPassword(pass1);
-
-                // Nouveau contact avec mot de passe mis à jour
-                Contact updated = new Contact(
-                        contact.getFirstName(),
-                        contact.getLastName(),
-                        contact.getPhone(),
-                        contact.getMail(),
-                        newHashed,
-                        contact.getAdress(),
-                        contact.getPostalCode(),
-                        contact.getCity(),
-                        contact.getCountry()
-                );
-
-                serviceSQL.updateContact(updated);
-                JOptionPane.showMessageDialog(this, "Mot de passe mis à jour avec succès !");
-                dispose();
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-                JOptionPane.showMessageDialog(this, "Erreur lors de la mise à jour du mot de passe !");
-            }
-        });
-
+        ForgotPasswordController controller = new ForgotPasswordController(this);
+        btnChange.addActionListener(controller);
+        
         setVisible(true);
+    }
+    
+    // Méthodes utiles
+    
+    public String getMail() {
+        return this.mail.getText().trim();
+    }
+
+    public String getNewPassword() {
+        return new String(this.newPwd.getPassword()).trim();
+    }
+
+    public String getConfirmPassword() {
+        return new String(this.confirmPwd.getPassword()).trim();
+    }
+
+    public void showMessage(String message) {
+        JOptionPane.showMessageDialog(this, message);
+    }
+
+    public void closeDialog() {
+        dispose();
     }
 }

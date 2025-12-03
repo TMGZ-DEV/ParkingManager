@@ -8,9 +8,9 @@ public class ParkingArea {
 	private int _idParkingArea;
 	private int _nbPlace;
 	private VehicleType _parkingType;
-	private Parking _idParking;
+	private int _idParking;
 	
-	public ParkingArea(int parkingArea, int nbPlace, VehicleType parkingType, Parking parking) {
+	public ParkingArea(int parkingArea, VehicleType parkingType, int nbPlace, int parking) {
 		this._idParkingArea = parkingArea;
 		this._nbPlace = nbPlace;
 		this._parkingType = parkingType;
@@ -29,7 +29,7 @@ public class ParkingArea {
 		return this._parkingType;
 	}
 
-	public Parking getParking() {
+	public int getParking() {
 		return this._idParking;
 	}
 	

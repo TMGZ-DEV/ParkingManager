@@ -9,20 +9,20 @@ public class Contact {
 	private String _phone;
 	private String _mail;
 	private String _passwordHash;
-	private String _adress;
+	private String _address;
 	private String _postalCode;
 	private String _city;
 	private String _country;
 	
 	public Contact(int idContact, String firstName, String lastName,
-			String phone, String mail, String passwordHash, String adress, String postalCode, String city, String country) {
+			String phone, String mail, String passwordHash, String address, String postalCode, String city, String country) {
 		this._idContact = idContact;
 		this._firstName = firstName;
 		this._lastName = lastName;
 		this._phone = phone;
 		this._mail = mail;
 		this._passwordHash = passwordHash;
-		this._adress = adress;
+		this._address = address;
 		this._postalCode = postalCode;
 		this._city = city;
 		this._country = country;
@@ -30,13 +30,13 @@ public class Contact {
 	}
 	
 	public Contact(String firstName, String lastName,
-			String phone, String mail, String passwordHash, String adress, String postalCode, String city, String country) {
+			String phone, String mail, String passwordHash, String address, String postalCode, String city, String country) {
 		this._firstName = firstName;
 		this._lastName = lastName;
 		this._phone = phone;
 		this._mail = mail;
 		this._passwordHash = passwordHash;
-		this._adress = adress;
+		this._address = address;
 		this._postalCode = postalCode;
 		this._city = city;
 		this._country = country;
@@ -78,8 +78,8 @@ public class Contact {
 		return this._passwordHash;
 	}
 	
-	public String getAdress() {
-		return this._adress;
+	public String getAddress() {
+		return this._address;
 	}
 	
 	public String getPostalCode() {
