@@ -90,7 +90,7 @@ public class RegisterController implements ActionListener {
                 view.closeWindow();
 
             } else {
-                view.showMessage("Un compte avec cet email existe déjà !");
+                view.showMessage("Compte déjà existant !");
             }
         } catch (SQLException ex) {
             ex.printStackTrace();

@@ -84,7 +84,11 @@ public class LoginController implements ActionListener {
                 new ParkingManager(contact);
                 view.closeWindow();
             } else {
-                view.showMessage("Le compte n'existe pas !");
+                if (ConnectionService.registerNotExist(identifiant)) {
+                    view.showMessage("Compte inexistant.");
+                } else {
+                    view.showMessage("Email ou mot de passe incorrect.");
+                }
             }
         } catch (SQLException ex) {
             ex.printStackTrace();
