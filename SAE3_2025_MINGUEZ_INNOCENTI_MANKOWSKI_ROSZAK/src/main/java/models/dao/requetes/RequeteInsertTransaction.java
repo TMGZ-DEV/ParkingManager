@@ -2,7 +2,6 @@ package models.dao.requetes;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-
 import models.Transaction;
 
 public class RequeteInsertTransaction extends Requete<Transaction>{

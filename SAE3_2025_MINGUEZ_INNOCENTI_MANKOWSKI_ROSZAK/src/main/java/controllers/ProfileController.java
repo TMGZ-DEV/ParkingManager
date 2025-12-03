@@ -313,6 +313,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
                 }
             });
 
+            vehicle.setDefault(true);
             btnMakeDefault.addActionListener(e -> changeDefaultVehicle(vehicle));
 
             platePanel.add(btnMakeDefault);
@@ -388,6 +389,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
 
     private void changeDefaultVehicle(Vehicle newDefault) {
         try {
+        	this.daoVehicle.updateResetDefault(Integer.toString(this.contact.getIdContact()));
             this.daoVehicle.updateSetDefault(newDefault);
             loadVehicles();
         } catch (SQLException ex) {
@@ -414,7 +416,11 @@ public class ProfileController implements ActionListener, ListSelectionListener{
             List<PaymentCard> cards = this.daoPaymentCard.findByIdContact(Integer.toString(this.contact.getIdContact()));
             for (PaymentCard c : cards) {
             	String mask = "**** **** ****" + c.getLast4();
-            	model.addRow(new Object[]{c.getIdPaymentCard(), c.getBrandCard(), mask, c.getExpMonth(), c.getStatus()});
+            	String tempDateExp = "";
+            	if (Integer.toString(c.getExpMonth()).length() == 1) {
+            		tempDateExp = "0" + c.getExpMonth() + "/" + c.getExpYear(); 
+            	}
+            	model.addRow(new Object[]{c.getIdPaymentCard(), c.getBrandCard(), mask, tempDateExp, c.getStatus()});
             }
         } catch (SQLException ex) {
             ex.printStackTrace();
@@ -431,7 +437,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
             List<Transaction> transac = this.daoTransaction.findByIdContact(Integer.toString(this.contact.getIdContact()));
             
             for (Transaction t : transac) {
-            	model.addRow(new Object[]{t.getDateTransaction(), t.getAmountCents()/100, t.getRef()});
+            	model.addRow(new Object[]{t.getDateTransaction().toString(), t.getAmountCents()/100, t.getRef()});
             }
         } catch (SQLException ex) {
             ex.printStackTrace();
@@ -501,6 +507,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
         try {
             this.daoPaymentCard.delete(Integer.toString(id));
             loadTableCard();
+            loadPaymentCardsAndTransact();
             JOptionPane.showMessageDialog(view, "Moyen de paiement supprimé.");
         } catch (SQLException ex) {
             view.showMessage("Suppression échouée : " + ex.getMessage(),
@@ -529,7 +536,7 @@ public class ProfileController implements ActionListener, ListSelectionListener{
         } catch (Exception ignore) {}
 
         try {
-            this.daoPaymentCard.update(Integer.toString(id), Integer.toString(mm), Integer.toString(yy), status);
+            this.daoPaymentCard.update(Integer.toString(mm), Integer.toString(yy), status, Integer.toString(id));
             loadTableCard();
         } catch (SQLException ex) {
             ex.printStackTrace();

@@ -25,7 +25,12 @@ public class RequeteUpdateVehicle extends Requete<Vehicle>{
 
 	@Override
 	public void parametres(PreparedStatement prSt, Vehicle donne) {
-		// TODO Auto-generated method stub
+		try {
+			prSt.setString(1, Integer.toString(donne.getDefault()));
+			prSt.setString(2, donne.getImmat());
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
 		
 	}
 

@@ -3,6 +3,7 @@ package controllers;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Date;
 import java.util.List;
 
@@ -41,6 +42,7 @@ public class StationnementVoirieController implements ActionListener, ChangeList
         this.contact = contact;
         this.daoLocation = new DaoLocation();
         this.daoVehicle = new DaoVehicle();
+        this.daoPark = new DaoPark();
         
         // Chargement initial des véhicules
         try {
@@ -196,10 +198,11 @@ public class StationnementVoirieController implements ActionListener, ChangeList
             int idLocation = this.daoLocation.findByName(zone).getIdLocation();
 
             int idStationnement = this.daoPark.create(
-                    vehicule,
-                    arrivee.toString(),
+            		new Timestamp(arrivee.getTime()).toString(),
+            		"EN_COURS",
                     Integer.toString(dureeMinutes),
                     "0",
+                    vehicule,
                     Integer.toString(idLocation)
             );
 

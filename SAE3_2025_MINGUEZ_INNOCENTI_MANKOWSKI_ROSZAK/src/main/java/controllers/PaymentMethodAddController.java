@@ -74,7 +74,7 @@ public class PaymentMethodAddController implements ActionListener {
             if (cvc.length() != 3 || !cvc.matches("\\d{3}")) {
                 throw new IllegalArgumentException("CVC invalide.");
             }
-
+            
             String brand = CardService.detectBrand(number);
             String last4 = CardService.last4(number);
             String token = "tok_" + UUID.randomUUID().toString().replace("-", "");

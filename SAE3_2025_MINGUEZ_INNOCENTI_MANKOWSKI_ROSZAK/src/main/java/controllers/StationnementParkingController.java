@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.Date;
 import java.util.List;
 
@@ -162,10 +163,11 @@ public class StationnementParkingController implements ActionListener {
             int idLocation = this.daoLocation.findByName(parking).getIdLocation();
 
             int idStationnement = this.daoPark.create(
+            		new Timestamp(arrivee.getTime()).toString(),
+                    "EN_COURS",
+                    "60",
+                    "1",
                     vehicule,
-                    arrivee.toString(),
-                    "1",
-                    "1",
                     Integer.toString(idLocation)
             );
 

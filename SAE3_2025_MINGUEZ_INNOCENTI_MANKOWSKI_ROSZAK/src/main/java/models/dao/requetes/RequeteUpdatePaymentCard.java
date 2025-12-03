@@ -10,7 +10,7 @@ public class RequeteUpdatePaymentCard extends Requete<PaymentCard>{
 	@Override
 	public String requete() {
 		return "UPDATE CartePaiement " +
-	            "SET MoisExpiration = ?, AnneeExpiration = ?, Status = ? " +
+	            "SET MoisExpiration = ?, AnneeExpiration = ?, Statut = ? " +
 	            "WHERE IdCartePaiement = ?";
 	}
 

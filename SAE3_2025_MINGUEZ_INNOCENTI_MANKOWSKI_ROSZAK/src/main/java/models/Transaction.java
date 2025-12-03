@@ -1,5 +1,6 @@
 package models;
 
+import java.sql.Timestamp;
 import java.util.Date;
 
 public class Transaction {
@@ -48,7 +49,7 @@ public class Transaction {
 	}
 
 	public Date getDateTransaction() {
-		return _dateTransaction;
+		return new Timestamp(_dateTransaction.getTime());
 	}
 
 	public int getIdPaymentCard() {

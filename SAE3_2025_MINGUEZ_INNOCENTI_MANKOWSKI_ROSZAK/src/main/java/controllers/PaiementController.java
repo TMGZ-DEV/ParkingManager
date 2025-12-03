@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.sql.Timestamp;
 
 import javax.swing.JComboBox;
 import javax.swing.JList;
@@ -161,9 +162,9 @@ public class PaiementController implements ActionListener{
         String typeStationnement = view.getTypeStationnement();
         Location location = view.getLoc();
         ParkingManager parent = view.getParentFrame();
-
+        
         // Mise à jour du stationnement
-        this.daoPark.update(Integer.toString(idStationnement), dateDepart.toString(), "TERMINE");
+        this.daoPark.update(new Timestamp(dateDepart.getTime()).toString(), "TERMINE", Integer.toString(idStationnement));
 
         // Référence transaction
         String ref = generateReference(

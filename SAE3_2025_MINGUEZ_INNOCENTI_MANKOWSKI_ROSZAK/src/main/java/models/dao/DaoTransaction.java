@@ -8,6 +8,7 @@ import java.util.List;
 import models.Transaction;
 import models.dao.requetes.RequeteInsertTransaction;
 import models.dao.requetes.RequeteSelectTransaction;
+import models.dao.requetes.RequeteDeleteTransaction;
 
 public class DaoTransaction extends DaoModele<Transaction>{
 
@@ -29,8 +30,15 @@ public class DaoTransaction extends DaoModele<Transaction>{
 
 	@Override
 	public void delete(Transaction donnees) throws SQLException {
-		// TODO Auto-generated method stub
-		
+		// vide
+	}
+	
+	public void delete(String... id) throws SQLException {
+        try {
+            update(new RequeteDeleteTransaction(), id);
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors de l'insertion d'une transaction", e);
+        }
 	}
 
 	@Override

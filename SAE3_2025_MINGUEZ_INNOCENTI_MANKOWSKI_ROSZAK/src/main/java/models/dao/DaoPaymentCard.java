@@ -45,6 +45,9 @@ public class DaoPaymentCard extends DaoModele<PaymentCard>{
 	
 	public void delete(String... id) throws SQLException {
         try {
+        	DaoTransaction daoTransaction = new DaoTransaction();
+        	daoTransaction.delete(id);
+        	
             update(new RequeteDeletePaymentCard(), id);
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la suppression du véhicule", e);
