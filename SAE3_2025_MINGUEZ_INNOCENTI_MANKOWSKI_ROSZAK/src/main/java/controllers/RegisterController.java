@@ -49,8 +49,11 @@ public class RegisterController implements ActionListener {
         MainController.switchTo(new LoginView(), false);
     }
 
-    // ---------- LOGIQUE DE CRÉATION DE COMPTE ----------
+ // ---------- LOGIQUE DE CRÉATION DE COMPTE ----------
     private void CreateAccount() {
+        // 1. Reset visuel
+        view.clearErrors();
+
         String firstName = view.getFirstName();
         String lastName  = view.getLastName();
         String phone     = view.getPhone();
@@ -58,45 +61,41 @@ public class RegisterController implements ActionListener {
         String pass      = view.getPassword();
         String confirm   = view.getConfirmPassword();
 
-        // Vérif champs vides
+        // 2. Vérif champs vides
         if (Register.anyFieldIsEmpty(firstName, lastName, phone, mail, pass, confirm)) {
-            view.showMessage("Veuillez remplir tous les champs !");
+            // On allume le rouge et les textes d'erreurs
+            view.highlightEmptyFields();
+            
+            // ON A ENLEVÉ LE POP-UP "showMessage" ICI CAR C'EST DEJA ÉCRIT EN ROUGE
             return;
         }
 
-        // Vérif confirmation mot de passe
+        // 3. Vérif confirmation mot de passe
         if (!Register.confirmPasswordIsOk(pass, confirm)) {
-            view.showMessage("Le mot de passe de confirmation est incorrect !");
+            view.showConfirmPasswordError(true);
+            view.showMessage("<html><center>Mdp de confirmation invalide</center></html>");
             return;
         }
 
         try {
-            // Vérifier que le mail n'existe pas déjà
             if (ConnectionService.registerNotExist(mail)) {
-
                 Contact contact = new Contact(
-                        lastName,
-                        firstName,
-                        phone,
-                        mail,
+                        lastName, firstName, phone, mail,
                         PasswordService.hashPassword(pass.trim())
                 );
-
                 DaoContact dao = new DaoContact();
                 dao.create(contact);
-
-                // On ouvre directement l'app principale
                 new ParkingManager(contact);
                 view.closeWindow();
-
             } else {
-                view.showMessage("Compte déjà existant.");
+                view.showMessage("<html><center>Compte déjà existant</center></html>");
             }
         } catch (SQLException ex) {
             ex.printStackTrace();
-            view.showMessage("Erreur lors de la création du compte");
+            view.showMessage("<html><center>Erreur lors de la création du compte</center></html>");
         }
     }
+    
 
     // ---------- LOGIN ADMIN TEMPORAIRE ----------
     private void AdminLogin() {
