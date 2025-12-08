@@ -152,6 +152,9 @@ public class ProfileController implements ActionListener, ListSelectionListener{
             String city      = view.getTxtCity().getText().trim();
             String country   = String.valueOf(view.getCmbCountry().getSelectedItem());
 
+            if ("--- SELECT ---".equals(country)) {
+            	country = null;
+            }
             if (firstName.isEmpty()) {
                 throw new IllegalArgumentException("Le prénom est requis.");
             }
