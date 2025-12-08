@@ -11,9 +11,11 @@ public class Location {
 	private int _parkType;
 	private double _longitude;
 	private double _latitude;
+	private int _nbplace;
+	private String _parkingType;
 	
 	public Location(int _idLocation, String _label, String _adress, String _city, String postalCode, double height,
-			 int parkType, double longitude, double latitude) {
+			 int parkType, int nbPlace, String parkingType, double longitude, double latitude) {
 		this._idLocation = _idLocation;
 		this._label = _label;
 		this._adress = _adress;
@@ -23,6 +25,8 @@ public class Location {
 		this._height = height;
 		this._longitude = longitude;
 		this._latitude = latitude;
+		this._nbplace = nbPlace;
+		this._parkingType = parkingType;
 	}
 	
 
@@ -60,6 +64,14 @@ public class Location {
 	
 	public double getLatitude() {
 		return this._latitude;
+	}
+	
+	public int getNbPlace() {
+		return this._nbplace;
+	}
+	
+	public String getTypeParking() {
+		return this._parkingType;
 	}
 
 }

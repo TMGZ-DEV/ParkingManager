@@ -70,9 +70,11 @@ public class DaoLocation extends DaoModele<Location>{
 		int typePark = curseur.getInt("TypeStationnement");
 		double longi = curseur.getDouble("Longitude");
 		double lat = curseur.getDouble("Latitude");
+		int nbPlace = curseur.getInt("NbPlace");
+		String typeParking = curseur.getString("TypeParking");
 		
 		return new Location(idLocation, label, address,
-				city, postalCode, height, typePark, longi, lat);
+				city, postalCode, height, typePark, nbPlace, typeParking, longi, lat);
 	}
 	
 }
