@@ -12,7 +12,7 @@ import views.refactor.JTextField;
 @SuppressWarnings("serial")
 public class LoginView extends JPanel {
 
-	private JTextField mail;
+    private JTextField mail;
     private JPasswordField password;
     private JLabel errorMail;
     private JLabel errorPwd;
@@ -20,10 +20,10 @@ public class LoginView extends JPanel {
     
     private JButton loginButton;
     private JButton createAccButton;
-	
+    
     public LoginView() {
 
-    	setPreferredSize(new Dimension(660, 580));
+        setPreferredSize(new Dimension(660, 580));
         setLayout(new BorderLayout(0, 20));
         setBorder(BorderFactory.createEmptyBorder(30, 90, 30, 90));
         setBackground(Color.WHITE);
@@ -68,8 +68,10 @@ public class LoginView extends JPanel {
         addRow(formPanel, gbc, "Mot de Passe:", password);
 
         // === LABELS D’ERREUR ===
-        errorMail = new JLabel("Remplir le mail !", 14, Font.PLAIN, Color.RED);
-        errorPwd  = new JLabel("Remplir le mot de passe !", 14, Font.PLAIN, Color.RED);
+        // MODIFICATION ICI : On utilise Color.RED et Font.BOLD pour que ça ressorte comme sur Register
+        errorMail = new JLabel("Remplir le mail !", 14, Font.BOLD, Color.RED);
+        errorPwd  = new JLabel("Remplir le mot de passe !", 14, Font.BOLD, Color.RED);
+        
         errorMail.setVisible(false);
         errorPwd.setVisible(false);
 
@@ -98,6 +100,7 @@ public class LoginView extends JPanel {
         ));
 
         card.add(formPanel, BorderLayout.CENTER);
+        // On garde ça pour compatibilité
         card.putClientProperty("fields", new JComponent[]{ mail, password, errorMail, errorPwd });
         return card;
     }
@@ -114,6 +117,8 @@ public class LoginView extends JPanel {
         gbc.gridy++;
 
         field.setPreferredSize(new Dimension(300, 32));
+        // Bordure grise par défaut
+        field.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
         panel.add(field, gbc);
         gbc.gridy++;
     }
@@ -139,7 +144,6 @@ public class LoginView extends JPanel {
         panel.add(loginButton);
         panel.add(createAccButton);
         return panel;
-
     }
 
     public String getIdentifiant() {
@@ -151,20 +155,37 @@ public class LoginView extends JPanel {
     }
 
     public void clearErrors() {
-    	this.errorMail.setVisible(false);
-    	this.errorPwd.setVisible(false);
+        this.errorMail.setVisible(false);
+        this.errorPwd.setVisible(false);
+        // Remet les bordures normales (gris)
+        this.mail.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
+        this.password.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
     }
 
     public void showMailError(boolean visible) {
-    	this.errorMail.setVisible(visible);
+        this.errorMail.setVisible(visible);
+        if (visible) {
+            // Bordure Rouge
+            this.mail.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+        } else {
+            // Bordure Grise
+            this.mail.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
+        }
     }
 
     public void showPasswordError(boolean visible) {
-    	this.errorPwd.setVisible(visible);
+        this.errorPwd.setVisible(visible);
+        if (visible) {
+            // Bordure Rouge
+            this.password.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+        } else {
+            // Bordure Grise
+            this.password.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
+        }
     }
 
     public void showMessage(String message) {
-        JOptionPane.showMessageDialog(this, message);
+        JOptionPane.showMessageDialog(this, "<html><center>" + message + "</center></html>");
     }
 
     public JLabel getForgotPwdLink() {
