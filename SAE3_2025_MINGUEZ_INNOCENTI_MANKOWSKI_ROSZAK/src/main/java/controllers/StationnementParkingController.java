@@ -183,6 +183,8 @@ public class StationnementParkingController implements ActionListener {
                     arrivee,
                     60
             );
+            
+            this.daoLocation.withdrawAPlace(this.daoLocation.findById(Integer.toString(idLocation)));;
 
             parent.addView("StationnementEnCours", sec);
             parent.showView("StationnementEnCours");

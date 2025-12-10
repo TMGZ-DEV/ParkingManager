@@ -15,13 +15,12 @@ import javax.swing.event.ChangeListener;
 import models.Contact;
 import models.Location;
 import models.Vehicle;
+import services.TarifService;
 import views.ParkingManager;
 import views.park.PaiementPanel;
 import views.park.StationnementEnCours;
 
 public class StationnementEnCoursController implements ActionListener, ChangeListener, PropertyChangeListener {
-
-	private static final double TARIF_QUART_HEURE = 0.90;
 
     private StationnementEnCours view;
     private ParkingManager parent;
@@ -101,7 +100,7 @@ public class StationnementEnCoursController implements ActionListener, ChangeLis
             long quartsHeure = (minutes + 14) / 15;
 
             // Calcul du prix
-            double prix = quartsHeure * TARIF_QUART_HEURE;
+            double prix = TarifService.calculerPrixParking(dateDepart, heureDepart, this.dateArrivee);
 
             // Affichage
             long heures = minutes / 60;
@@ -163,7 +162,7 @@ public class StationnementEnCoursController implements ActionListener, ChangeLis
         long minutes = diff / (60L * 1000L);
         long quartsHeure = (minutes + 14) / 15;
 
-        double prix = quartsHeure * TARIF_QUART_HEURE;
+        double prix = TarifService.calculerPrixParking(dateDepart, heureDepart, this.dateArrivee);
         double dureeHeures = (quartsHeure * 15.0) / 60.0;
 
         int confirm = JOptionPane.showConfirmDialog(

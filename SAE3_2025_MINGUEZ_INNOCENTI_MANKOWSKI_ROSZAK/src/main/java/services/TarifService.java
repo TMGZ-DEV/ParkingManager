@@ -1,8 +1,12 @@
 package services;
 
+import java.util.Calendar;
+import java.util.Date;
+
 public class TarifService {
 
 	private static final double MAJORATION = 30.00;
+	private static final double TARIF_QUART_HEURE = 0.90;
 	
 	public static double calculerTarifVoirie(String zone, double dureeHeures) {
 		double montant = 0F;
@@ -166,5 +170,45 @@ public class TarifService {
      */
     public static boolean isDureeValide(String zone, double dureeHeures) {
         return dureeHeures > 0 && dureeHeures <= getDureeMaximale(zone);
+    }
+    
+    
+    
+    // TARIF PARKING
+    
+    public static double calculerPrixParking(Date dateDepart, Date heureDepart, Date dateArrivee) {
+
+        Date depart = getDateTimeFromComponents(dateDepart, heureDepart);
+        
+        // Calcul de la durée en minutes
+        //long diffMillis = depart.getTime() - dateArrivee.getTime();
+        long diffMillis = dateArrivee.getTime() - depart.getTime();
+
+        long minutes = diffMillis / (60L * 1000L);
+
+        // Si la durée est négative ou nulle -> 0 €
+        if (minutes <= 0) {
+            return 0.0;
+        }
+        
+        // Arrondir au quart d'heure supérieur
+        long quartsHeure = (minutes + 14) / 15;
+
+        return quartsHeure * TARIF_QUART_HEURE;
+    }
+    
+    public static Date getDateTimeFromComponents(Date date, Date time) {
+        Calendar calDate = Calendar.getInstance();
+        calDate.setTime(date);
+
+        Calendar calTime = Calendar.getInstance();
+        calTime.setTime(time);
+
+        calDate.set(Calendar.HOUR_OF_DAY, calTime.get(Calendar.HOUR_OF_DAY));
+        calDate.set(Calendar.MINUTE, calTime.get(Calendar.MINUTE));
+        calDate.set(Calendar.SECOND, 0);
+        calDate.set(Calendar.MILLISECOND, 0);
+
+        return calDate.getTime();
     }
 }
