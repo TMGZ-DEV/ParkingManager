@@ -9,7 +9,7 @@ public class RequeteSelectContactById extends Requete<Contact>{
 
 	@Override
 	public String requete() {
-		return "SELECT IdContact, Prénom, Nom, Téléphone, Mail, MDPHash, Adresse, CodePostal, Ville, Pays FROM CONTACT WHERE IdContact = ?;";
+		return "SELECT IdContact, Prénom, Nom, Téléphone, Mail, MDPHash, Adresse, CodePostal, Ville, Pays, Role FROM CONTACT WHERE IdContact = ?;";
 	}
 
 	@Override

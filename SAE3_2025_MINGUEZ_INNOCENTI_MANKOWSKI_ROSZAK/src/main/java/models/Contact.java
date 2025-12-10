@@ -59,13 +59,12 @@ public class Contact {
 	}
 	
 	public Contact(String firstName, String lastName,
-			String phone, String mail, String passwordHash, String role) {
+			String phone, String mail, String passwordHash) {
 		this._firstName = firstName;
 		this._lastName = lastName;
 		this._phone = phone;
 		this._mail = mail;
 		this._passwordHash = passwordHash;	
-		this._role = role;
 	}
 
 	public int getIdContact() {
