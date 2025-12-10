@@ -9,6 +9,8 @@ import models.dao.requetes.RequeteSelectLocationById;
 import models.dao.requetes.RequeteSelectLocationByName;
 import models.dao.requetes.RequeteSelectParking;
 import models.dao.requetes.RequeteSelectArea;
+import models.dao.requetes.RequeteUpdateWithdrawAPlaceParking;
+import models.dao.requetes.RequeteUpdateAddAPlaceParking;
 
 public class DaoLocation extends DaoModele<Location>{
 
@@ -31,6 +33,14 @@ public class DaoLocation extends DaoModele<Location>{
 	public void delete(Location donnees) throws SQLException {
 		// TODO Auto-generated method stub
 		
+	}
+	
+	public void withdrawAPlace(Location donnees) throws SQLException {
+		update(new RequeteUpdateWithdrawAPlaceParking(), donnees);
+	}
+	
+	public void addAPlace(Location donnees) throws SQLException {
+		update(new RequeteUpdateAddAPlaceParking(), donnees);
 	}
 
 

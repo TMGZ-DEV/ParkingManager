@@ -9,7 +9,7 @@ public class RequeteSelectLocationById extends Requete<Location>{
 
 	@Override
 	public String requete() {
-		return "SELECT IdLieu, Label, Adresse, Ville, CodePostal, Hauteur, TypeStationnement, Longitude, Latitude NbPlace, TypeParking "
+		return "SELECT IdLieu, Label, Adresse, Ville, CodePostal, Hauteur, TypeStationnement, Longitude, Latitude, NbPlace, TypeParking "
 				+ "FROM LIEU WHERE IdLieu = ?";
 	}
 

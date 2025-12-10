@@ -18,6 +18,7 @@ import models.Location;
 import models.Contact;
 import models.PaymentCard;
 import models.Transaction;
+import models.dao.DaoLocation;
 import models.dao.DaoPark;
 import models.dao.DaoPaymentCard;
 import models.dao.DaoTransaction;
@@ -31,6 +32,7 @@ public class PaiementController implements ActionListener{
     private DaoPark daoPark;
     private DaoPaymentCard daoPaymentCard;
     private DaoTransaction daoTransaction;
+    private DaoLocation daoLocation;
 	
     public PaiementController(PaiementPanel view, Contact contact) {
     	this.view = view;
@@ -38,6 +40,7 @@ public class PaiementController implements ActionListener{
     	this.daoPark = new DaoPark();
     	this.daoPaymentCard = new DaoPaymentCard();
     	this.daoTransaction = new DaoTransaction();
+    	this.daoLocation = new DaoLocation();
     	
     	try {
             loadPaymentCards();
@@ -183,6 +186,7 @@ public class PaiementController implements ActionListener{
         );
 
         this.daoTransaction.create(transaction);
+        this.daoLocation.addAPlace(this.daoLocation.findById(Integer.toString(location.getIdLocation())));
 
         parent.hideStationnementEnCoursButton();
         parent.showView("ParkingManager");
