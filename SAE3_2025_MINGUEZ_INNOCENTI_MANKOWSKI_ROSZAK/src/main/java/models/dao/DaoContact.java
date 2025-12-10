@@ -78,10 +78,11 @@ public class DaoContact extends DaoModele<Contact>{
 		String postalCode = curseur.getString("CodePostal");
 		String city = curseur.getString("Ville");
 		String country = curseur.getString("Pays");
+		String role = curseur.getString("Role");
 		
 		return new Contact (idContact, firstName, lastName,
 				phone, mail, pwdHash, address, postalCode,
-				city, country);
+				city, country, role);
 	}
 
 }

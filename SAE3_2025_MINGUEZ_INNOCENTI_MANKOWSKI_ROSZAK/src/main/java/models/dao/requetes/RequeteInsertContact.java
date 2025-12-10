@@ -9,7 +9,7 @@ public class RequeteInsertContact extends Requete<Contact>{
 
 	@Override
 	public String requete() {
-		return "INSERT INTO Contact (Prénom, Nom, Téléphone, Mail, MDPHash) VALUES (?, ?, ?, ?, ?)";
+		return "INSERT INTO Contact (Prénom, Nom, Téléphone, Mail, MDPHash, Role) VALUES (?, ?, ?, ?, ?, ?)";
 	}
 
 	@Override
@@ -20,6 +20,7 @@ public class RequeteInsertContact extends Requete<Contact>{
 			prSt.setString(3, id[3]);
 			prSt.setString(4, id[4]);
 			prSt.setString(5, id[5]);
+			prSt.setString(6, id[6]);
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}

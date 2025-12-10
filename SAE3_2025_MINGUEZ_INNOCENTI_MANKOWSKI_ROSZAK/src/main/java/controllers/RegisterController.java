@@ -81,7 +81,7 @@ public class RegisterController implements ActionListener {
             if (ConnectionService.registerNotExist(mail)) {
                 Contact contact = new Contact(
                         lastName, firstName, phone, mail,
-                        PasswordService.hashPassword(pass.trim())
+                        PasswordService.hashPassword(pass.trim()), "user"
                 );
                 DaoContact dao = new DaoContact();
                 dao.create(contact);
