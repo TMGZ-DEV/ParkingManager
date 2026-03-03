@@ -1,149 +1,177 @@
 package views.profile;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.time.YearMonth;
-import java.util.UUID;
-
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
 import models.Contact;
-import models.PaymentCard;
-import services.CardService;
-import services.SQLService;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+import controllers.PaymentMethodAddController;
+
+import java.awt.*;
 
 public class PaymentMethodAddDialog extends JDialog {
 
 	private static final long serialVersionUID = 1L;
-
-	private SQLService serviceSQL;
-	private Contact contact;
-	private PaymentCard result;
 	
-	private JTextField txtHolder, txtNumber, txtExpMonth, txtExpYear, txtCvc;
-	private boolean saved = false;
+    private final Contact contact;
 
-	
-	public PaymentMethodAddDialog(Profile profile, Contact contact, SQLService serviceSQL) {
-		this.serviceSQL = serviceSQL;
-		this.contact = contact;
-		
-		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setLayout(new BorderLayout(10,10));
-        JPanel form = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6,6,6,6);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1.0;
-		
-        
-        JLabel lblHolder = new JLabel("Cardholder name:");
-        JLabel lblNumber = new JLabel("Card number:");
-        JLabel lblExpMonth = new JLabel("Exp. month (MM):");
-        JLabel lblExpYear  = new JLabel("Exp. year (YYYY):");
-        JLabel lblCvc      = new JLabel("CVC:");
-        
-        txtHolder   = new JTextField(24);
-        txtNumber   = new JTextField(24);
-        txtExpMonth = new JTextField(2);
-        txtExpYear  = new JTextField(4);
-        txtCvc      = new JTextField(4);
-        
-        int y=0;
-        gbc.gridx=0; gbc.gridy=y; form.add(lblHolder, gbc);
-        gbc.gridx=1; form.add(txtHolder, gbc);
+    private JTextField txtHolder;
+    private JTextField txtNumber;
+    private JTextField txtExpMonth;
+    private JTextField txtExpYear;
+    private JTextField txtCvc;
 
-        gbc.gridy=++y; gbc.gridx=0; form.add(lblNumber, gbc);
-        gbc.gridx=1; form.add(txtNumber, gbc);
+    private JButton btnSave;
+    private JButton btnCancel;
+    
+    private boolean saved = false;
 
-        gbc.gridy=++y; gbc.gridx=0; form.add(lblExpMonth, gbc);
-        gbc.gridx=1; form.add(txtExpMonth, gbc);
+    public PaymentMethodAddDialog(Profile profile, Contact contact) {
+        super(SwingUtilities.getWindowAncestor(profile), "Ajouter une carte de paiement", ModalityType.APPLICATION_MODAL);
+        this.contact = contact;
 
-        gbc.gridy=++y; gbc.gridx=0; form.add(lblExpYear, gbc);
-        gbc.gridx=1; form.add(txtExpYear, gbc);
-
-        gbc.gridy=++y; gbc.gridx=0; form.add(lblCvc, gbc);
-        gbc.gridx=1; form.add(txtCvc, gbc);
-
-        add(form, BorderLayout.CENTER);
-
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton btnCancel = new JButton("Cancel");
-        JButton btnSave   = new JButton("Add");
-        actions.add(btnCancel);
-        actions.add(btnSave);
-        add(actions, BorderLayout.SOUTH);
-
-        btnCancel.addActionListener(e -> dispose());
-        btnSave.addActionListener(e -> onSave());
-
+        loadContentPane();
         pack();
         setLocationRelativeTo(profile);
-	}
-	
-	private void onSave() {
-        try {
-            String holder = txtHolder.getText().trim();
-            String number = txtNumber.getText().replaceAll("\\s+", "");
-            String mmStr  = txtExpMonth.getText().trim();
-            String yyStr  = txtExpYear.getText().trim();
-            String cvc    = txtCvc.getText().trim();
+        
+        PaymentMethodAddController controller =
+                new PaymentMethodAddController(this, contact);
 
-            if (holder.isEmpty()) {
-            	throw new IllegalArgumentException("Cardholder required.");
-            }
-            if (!CardService.isValid(number)) {
-            	throw new IllegalArgumentException("Card number invalid.");
-            }
-            
-            int mm = Integer.parseInt(mmStr);
-            int yy = Integer.parseInt(yyStr);
-            
-            if (mm < 1 || mm > 12) {
-            	throw new IllegalArgumentException("Month must be 01..12.");
-            }
-            
-            YearMonth exp = YearMonth.of(yy, mm);
-            
-            if (exp.isBefore(YearMonth.now())) {
-            	throw new IllegalArgumentException("Card is expired.");
-            }
-            if (cvc.length() < 3 || cvc.length() > 4) {
-            	throw new IllegalArgumentException("CVC invalid.");
-            }
-
-            String brand = CardService.detectBrand(number);
-            String last4 = CardService.last4(number);
-            String token = "tok_" + UUID.randomUUID().toString().replace("-", "");
-            
-
-            PaymentCard card = new PaymentCard(brand, last4, mm, yy, holder, token, "ACTIVE");
-            try {
-                serviceSQL.addPaymentCard(this.contact.getIdContact(), card);
-                JOptionPane.showMessageDialog(this, "Card added.");
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Add failed: " + ex.getMessage(),
-                        "Error", JOptionPane.ERROR_MESSAGE);
-            }
-            dispose();
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validation error", JOptionPane.WARNING_MESSAGE);
-        }
+        btnSave.addActionListener(controller);
+        btnCancel.addActionListener(controller);
     }
-	
-	public boolean isSaved() {
-		return this.saved;
-	}
-	
-	public PaymentCard getResult() {
-		return this.result;
-	}
 
+    private void loadContentPane() {
+        setLayout(new BorderLayout(15, 15));
+        getContentPane().setBackground(Color.WHITE);
+
+        
+        JPanel mainPanel = new JPanel();
+        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+        mainPanel.setBorder(new EmptyBorder(25, 30, 25, 30));
+        mainPanel.setBackground(Color.WHITE);
+
+        // Titre
+        JLabel titleLabel = new JLabel("Ajouter une carte de paiement");
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        mainPanel.add(titleLabel);
+
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
+        // Message informatif
+        JLabel infoLabel = new JLabel("<html>Veuillez saisir les informations de votre carte ci-dessous.</html>");
+        infoLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        infoLabel.setForeground(new Color(120, 120, 120));
+        infoLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        mainPanel.add(infoLabel);
+
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 25)));
+
+        // Champs
+        addTextField(mainPanel, "Nom du titulaire", txtHolder = createTextField());
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+
+        addTextField(mainPanel, "Numéro de carte", txtNumber = createTextField());
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+
+        addTextField(mainPanel, "Mois d'expiration (MM)", txtExpMonth = createTextField());
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+
+        addTextField(mainPanel, "Année d'expiration (YYYY)", txtExpYear = createTextField());
+        mainPanel.add(Box.createRigidArea(new Dimension(0, 15)));
+
+        addTextField(mainPanel, "CVC", txtCvc = createTextField());
+
+        add(mainPanel, BorderLayout.CENTER);
+
+        // Boutons
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 15));
+        buttonPanel.setBackground(Color.WHITE);
+
+        btnCancel = new JButton("Annuler");
+        btnCancel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        btnCancel.setPreferredSize(new Dimension(100, 40));
+        btnCancel.setBackground(Color.WHITE);
+        btnCancel.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1));
+        btnCancel.setFocusPainted(false);
+
+        btnSave = new JButton("Ajouter");
+        btnSave.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btnSave.setPreferredSize(new Dimension(110, 40));
+        btnSave.setBackground(new Color(33, 150, 243));
+        btnSave.setForeground(Color.WHITE);
+        btnSave.setFocusPainted(false);
+        btnSave.setBorderPainted(false);
+
+        buttonPanel.add(btnCancel);
+        buttonPanel.add(btnSave);
+        add(buttonPanel, BorderLayout.SOUTH);
+
+
+    }
+
+    private JTextField createTextField() {
+        JTextField textField = new JTextField();
+        textField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        textField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        textField.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
+            new EmptyBorder(8, 12, 8, 12)
+        ));
+        textField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return textField;
+    }
+
+    private void addTextField(JPanel panel, String labelText, JTextField textField) {
+        JLabel label = new JLabel(labelText);
+        label.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        label.setForeground(new Color(100, 100, 100));
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(label);
+
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(textField);
+    }
+
+    // Méthodes pour controleur
+    
+    public JTextField getTxtHolder() {
+        return txtHolder;
+    }
+
+    public JTextField getTxtNumber() {
+        return txtNumber;
+    }
+
+    public JTextField getTxtExpMonth() {
+        return txtExpMonth;
+    }
+
+    public JTextField getTxtExpYear() {
+        return txtExpYear;
+    }
+
+    public JTextField getTxtCvc() {
+        return txtCvc;
+    }
+
+    public Contact getContact() {
+        return contact;
+    }
+
+    public void setSaved(boolean saved) {
+        this.saved = saved;
+    }
+
+    public boolean isSaved() {
+        return saved;
+    }
+
+    public void showMessage(String msg, String title, int type) {
+        JOptionPane.showMessageDialog(this, msg, title, type);
+    }
+
+    public void closeDialog() {
+        dispose();
+    }
 }

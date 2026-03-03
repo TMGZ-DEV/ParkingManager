@@ -1,25 +1,31 @@
 package models;
 
-import java.sql.Date;
+import java.util.Date;
 
 public class Park {
 
 	private int _idPark;
 	private Date _startPark;
 	private Date _endPark;
-	private Date _paidOn;
-	private Parking _idParking;
-	private Vehicle _immat;
-	
-	public Park(int idPark, Date startPark, Date endPark, Date paidOn, Parking idParking, Vehicle immat) {
-		this._idPark = idPark;
-		this._startPark = startPark;
-		this._endPark = endPark;
-		this._paidOn = paidOn;
-		this._idParking = idParking;
-		this._immat = immat;
-	}
+	private int _parkType;
+	private Location _location;
+	private Vehicle _vehicle;
+	private String _statut;
+	private int _estimatedTime;
 
+    // Constructeur Stationnement
+    public Park(int idPark, Date startPark, String statut, int parkType,
+                int estimatedTime, Location idLocation, Vehicle immat) {
+        this._idPark = idPark;
+        this._startPark = startPark;
+        this._statut = statut;
+        this._parkType = parkType;
+        this._estimatedTime = estimatedTime;
+        this._location = idLocation;
+        this._vehicle = immat;
+    }
+	
+	
 	public int getIdPark() {
 		return _idPark;
 	}
@@ -32,16 +38,25 @@ public class Park {
 		return _endPark;
 	}
 
-	public Date getPaidOn() {
-		return _paidOn;
+
+	public Location getLocation() {
+		return _location;
 	}
 
-	public Parking getIdParking() {
-		return _idParking;
+	public Vehicle getVehicle() {
+		return _vehicle;
 	}
-
-	public Vehicle getImmat() {
-		return _immat;
+	
+	public int getType() {
+		return _parkType;
+	}
+	
+	public String getStatut() {
+		return _statut;
+	}
+	
+	public int getEstimatedTime() {
+		return _estimatedTime;
 	}
 	
 	

@@ -2,55 +2,69 @@ package models;
 
 public class Contact {
 
-	
 	private int _idContact;
 	private String _firstName;
 	private String _lastName;
 	private String _phone;
 	private String _mail;
 	private String _passwordHash;
-	private String _adress;
+	private String _address;
 	private String _postalCode;
 	private String _city;
 	private String _country;
+	private String _role;
 	
 	public Contact(int idContact, String firstName, String lastName,
-			String phone, String mail, String passwordHash, String adress, String postalCode, String city, String country) {
+			String phone, String mail, String passwordHash, String address, String postalCode, String city, String country, String role) {
 		this._idContact = idContact;
 		this._firstName = firstName;
 		this._lastName = lastName;
 		this._phone = phone;
 		this._mail = mail;
 		this._passwordHash = passwordHash;
-		this._adress = adress;
+		this._address = address;
 		this._postalCode = postalCode;
 		this._city = city;
 		this._country = country;
+		this._role = role;
 		
 	}
 	
-	public Contact(String firstName, String lastName,
-			String phone, String mail, String passwordHash, String adress, String postalCode, String city, String country) {
+	public Contact(int idContact, String firstName, String lastName,
+			String phone, String mail, String passwordHash, String address, String postalCode, String city, String country) {
+		this._idContact = idContact;
 		this._firstName = firstName;
 		this._lastName = lastName;
 		this._phone = phone;
 		this._mail = mail;
 		this._passwordHash = passwordHash;
-		this._adress = adress;
+		this._address = address;
 		this._postalCode = postalCode;
 		this._city = city;
-		this._country = country;
-		
+		this._country = country;		
 	}
 	
 	public Contact(String firstName, String lastName,
-			String phone, String mail, String passwordHash) {
+			String phone, String mail, String passwordHash, String address, String postalCode, String city, String country) {
 		this._firstName = firstName;
 		this._lastName = lastName;
 		this._phone = phone;
 		this._mail = mail;
 		this._passwordHash = passwordHash;
-		
+		this._address = address;
+		this._postalCode = postalCode;
+		this._city = city;
+		this._country = country;		
+	}
+	
+	public Contact(String firstName, String lastName,
+			String phone, String mail, String passwordHash, String role) {
+		this._firstName = firstName;
+		this._lastName = lastName;
+		this._phone = phone;
+		this._mail = mail;
+		this._passwordHash = passwordHash;
+		this._role = role;
 	}
 
 	public int getIdContact() {
@@ -78,8 +92,8 @@ public class Contact {
 		return this._passwordHash;
 	}
 	
-	public String getAdress() {
-		return this._adress;
+	public String getAddress() {
+		return this._address;
 	}
 	
 	public String getPostalCode() {
@@ -92,6 +106,10 @@ public class Contact {
 	
 	public String getCountry() {
 		return this._country;
+	}
+	
+	public String getRole() {
+		return this._role;
 	}
 	
 

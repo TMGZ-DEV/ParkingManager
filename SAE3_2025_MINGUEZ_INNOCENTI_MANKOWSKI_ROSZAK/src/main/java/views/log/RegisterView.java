@@ -1,72 +1,81 @@
 package views.log;
 
 import java.awt.*;
-import java.awt.event.ActionListener;
-import java.sql.SQLException;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.util.HashMap;
+import java.util.Map;
 import javax.swing.*;
 
-import models.Contact;
-import models.Register;
-import services.ConnectionService;
-import services.PasswordService;
-import services.SQLService;
-import views.NavigationMenu;
-import views.ParkingManager;
-import views.refactor.JButton;
-import views.refactor.JLabel;
-import views.refactor.JPasswordField;
-import views.refactor.JTextField;
+import controllers.RegisterController;
 
 @SuppressWarnings("serial")
 public class RegisterView extends JPanel {
 
-    public RegisterView(SQLService serviceSQL) {
-        
-    	setPreferredSize(new Dimension(640, 780));
+    private JTextField firstName;
+    private JTextField lastName;
+    private JTextField phone;
+    private JTextField mail;
+    private JPasswordField password;
+    private JPasswordField confirmPassword;
+
+    private JButton loginButton;
+    private JButton createAccButton;
+    private JButton adminButton;
+
+    // === MEMOIRE POUR LIER CHAMPS <-> LABELS ===
+    private Map<JComponent, JLabel> fieldToLabel = new HashMap<>();
+    private Map<JComponent, String> originalLabelText = new HashMap<>();
+
+    public RegisterView() {
+
+        setPreferredSize(new Dimension(640, 780));
         setLayout(new BorderLayout(0, 20));
         setBorder(BorderFactory.createEmptyBorder(30, 90, 30, 90));
         setBackground(Color.WHITE);
-        
 
         // === TITRE ===
-        JLabel title = new JLabel("Welcome", 50, Font.BOLD, new Color(0, 0, 220));
+        JLabel title = createStyledLabel("Créer un Compte", 39, Font.BOLD, new Color(0, 0, 220));
         title.setHorizontalAlignment(SwingConstants.CENTER);
         add(title, BorderLayout.NORTH);
 
-        // === FORMULAIRE DANS UNE "CARTE" ===
-        JPanel card = buildFormCard(serviceSQL);
+        // === FORMULAIRE ===
+        JPanel card = buildFormCard();
         add(card, BorderLayout.CENTER);
 
-        // === BOUTONS (en dessous du cadre) ===
-        JPanel buttonPanel = buildButtonPanel(serviceSQL, card);
+        // === BOUTONS ===
+        JPanel buttonPanel = buildButtonPanel(card);
         add(buttonPanel, BorderLayout.SOUTH);
-        
-        
+
+        RegisterController controller = new RegisterController(this);
+
+        loginButton.addActionListener(controller);
+        createAccButton.addActionListener(controller);
+        adminButton.addActionListener(controller);
+
+        // === LISTENERS POUR NETTOYAGE AUTO ===
+        setupLiveErrorClearing();
     }
 
-    // ==============================================================
-    // === CONSTRUCTION DU FORMULAIRE DANS UN CADRE ===
-    // ==============================================================
-
-    private JPanel buildFormCard(SQLService serviceSQL) {
+    private JPanel buildFormCard() {
         JPanel formPanel = new JPanel(new GridBagLayout());
         formPanel.setBackground(Color.WHITE);
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(4, 8, 4, 8); // petits espaces verticaux
+        gbc.insets = new Insets(4, 8, 4, 8);
         gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.gridx = 0;
         gbc.gridy = 0;
 
-        // CHAMP DE SAISIE 
-        JTextField firstName = new JTextField(0, 20);
-        JTextField lastName = new JTextField(0, 20);
-        JTextField phone = new JTextField(0, 20);
-        JTextField mail = new JTextField(0, 20);
-        JPasswordField password = new JPasswordField(0, 20);
-        JPasswordField confirmPassword = new JPasswordField(0, 20);
+        firstName = createStyledTextField();
+        lastName = createStyledTextField();
+        phone = createStyledTextField();
+        mail = createStyledTextField();
+        password = createStyledPasswordField();
+        confirmPassword = createStyledPasswordField();
 
+        // On utilise la nouvelle méthode qui mémorise les labels
         addRow(formPanel, gbc, "Nom:", firstName);
         addRow(formPanel, gbc, "Prénom:", lastName);
         addRow(formPanel, gbc, "Tel:", phone);
@@ -74,31 +83,25 @@ public class RegisterView extends JPanel {
         addRow(formPanel, gbc, "Mot de Passe:", password);
         addRow(formPanel, gbc, "Confirmation:", confirmPassword);
 
-        // === "CARTE" AVEC CADRE ET OMBRE ===
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
-
-        // effet carte avec ombre légère
         card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 1, 5, 5, new Color(230, 230, 230)), // ombre douce
+                BorderFactory.createMatteBorder(1, 1, 5, 5, new Color(230, 230, 230)),
                 BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(new Color(200, 200, 200), 2, true),
-                        BorderFactory.createEmptyBorder(10, 40, 20, 40)
-                )
-        ));
+                        BorderFactory.createEmptyBorder(10, 40, 20, 40))));
 
         card.add(formPanel, BorderLayout.CENTER);
-        card.putClientProperty("fields", new JComponent[]{firstName, lastName, phone, mail, password, confirmPassword});
         return card;
     }
 
-    // ==============================================================
-    // === AJOUT D’UNE LIGNE (LABEL + CHAMP) ===
-    // ==============================================================
-
     private void addRow(JPanel panel, GridBagConstraints gbc, String labelText, JComponent field) {
-        JLabel label = new JLabel(labelText, 20, Font.PLAIN, Color.BLACK);
+        JLabel label = createStyledLabel(labelText, 20, Font.PLAIN, Color.BLACK);
         label.setHorizontalAlignment(SwingConstants.LEFT);
+
+        // --- ICI : On sauvegarde le lien entre le champ et son label ---
+        fieldToLabel.put(field, label);
+        originalLabelText.put(field, labelText);
 
         gbc.gridx = 0;
         gbc.gridwidth = 2;
@@ -106,93 +109,212 @@ public class RegisterView extends JPanel {
         gbc.gridy++;
 
         field.setPreferredSize(new Dimension(300, 32));
+        field.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
         panel.add(field, gbc);
         gbc.gridy++;
     }
 
-    // ==============================================================
-    // === PANNEAU DES BOUTONS ===
-    // ==============================================================
-
-    private JPanel buildButtonPanel(SQLService serviceSQL, JPanel card) {
+    private JPanel buildButtonPanel(JPanel card) {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 15));
         panel.setBackground(Color.WHITE);
 
-        // Récupération des champs stockés dans la carte
-        JComponent[] fields = (JComponent[]) card.getClientProperty("fields");
-        JTextField firstName = (JTextField) fields[0];
-        JTextField lastName = (JTextField) fields[1];
-        JTextField phone = (JTextField) fields[2];
-        JTextField mail = (JTextField) fields[3];
-        JPasswordField password = (JPasswordField) fields[4];
-        JPasswordField confirmPassword = (JPasswordField) fields[5];
+        loginButton = createStyledButton("Se Connecter", Color.GRAY, Color.WHITE);
+        loginButton.setPreferredSize(new Dimension(180, 45));
+        loginButton.setActionCommand("Login");
 
-     // === BOUTON LOGIN ===
-        ActionListener loginAction = e -> NavigationMenu.switchTo(new LoginView(serviceSQL), false);
-        JButton login = new JButton("Login", 21, Font.PLAIN, loginAction, Color.GRAY, Color.BLACK);
-        login.setPreferredSize(new Dimension(160, 45));
+        createAccButton = createStyledButton("Créer un Compte", new Color(0, 0, 220), Color.WHITE);
+        createAccButton.setPreferredSize(new Dimension(200, 45));
+        createAccButton.setActionCommand("Create Account");
 
+        adminButton = createStyledButton("Admin", new Color(220, 0, 0), Color.BLACK);
+        adminButton.setActionCommand("Admin Login");
 
-        // === BOUTON CREATE ACCOUNT ===
-        ActionListener createAccountAction = buildCreateAccount(serviceSQL, firstName, lastName, phone, mail, password, confirmPassword);
-        JButton createAcc = new JButton("Create Account", 21, Font.PLAIN, createAccountAction,
-                new Color(0, 0, 220), Color.BLACK);
-        createAcc.setPreferredSize(new Dimension(200, 45));
+        panel.add(loginButton);
+        panel.add(createAccButton);
+        panel.add(adminButton);
 
-        panel.add(login);
-        panel.add(createAcc);
         return panel;
     }
 
-    // ==============================================================
-    // === LOGIQUE DU BOUTON CREATE ACCOUNT ===
-    // ==============================================================
+    // === GETTERS ===
+    public String getFirstName() {
+        return firstName.getText().trim();
+    }
 
-    private ActionListener buildCreateAccount(SQLService serviceSQL, JTextField firstName, JTextField lastName,
-                                              JTextField phone, JTextField mail, JPasswordField password,
-                                              JPasswordField confirmPassword) {
-        return e -> {
-            String pass = new String(password.getPassword());
-            String confirm = new String(confirmPassword.getPassword());
+    public String getLastName() {
+        return lastName.getText().trim();
+    }
 
-            if (Register.anyFieldIsEmpty(firstName.getText(), lastName.getText(), phone.getText(),
-                    mail.getText(), pass, confirm)) {
-                JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs !");
-                return;
-            }
+    public String getPhone() {
+        return phone.getText().trim();
+    }
 
-            if (!Register.confirmPasswordIsOk(pass, confirm)) {
-                JOptionPane.showMessageDialog(this, "Le mot de passe de confirmation est incorrect !");
-                return;
-            }
+    public String getMail() {
+        return mail.getText().trim();
+    }
 
-            try {
-                if (ConnectionService.registerNotExist(serviceSQL, mail.getText())) {
-                    Contact contact = new Contact(
-                            lastName.getText(), firstName.getText(), phone.getText(),
-                            mail.getText(), PasswordService.hashPassword(pass.trim())
-                    );
-                    serviceSQL.insertContact(contact);
+    public String getPassword() {
+        return new String(password.getPassword()).trim();
+    }
 
-                    ParkingManager frame = new ParkingManager(serviceSQL, contact);
-                    frame.setSize(1080, 720);
-                    frame.setVisible(true);
-                    closeWindow();
-                } else {
-                    JOptionPane.showMessageDialog(this, "Un compte avec cet email existe déjà !");
-                }
-            } catch (SQLException ex) {
-                ex.printStackTrace();
-            }
-        };
+    public String getConfirmPassword() {
+        return new String(confirmPassword.getPassword()).trim();
+    }
+
+    public void showMessage(String message) {
+        JOptionPane.showMessageDialog(this, message);
+    }
+
+    public void closeWindow() {
+        Window window = SwingUtilities.getWindowAncestor(RegisterView.this);
+        if (window != null)
+            window.dispose();
     }
 
     // ==============================================================
-    // === OUTILS ===
+    // === GESTION AVANCÉE DES ERREURS (TEXTE ROUGE + BORDURE) ===
     // ==============================================================
 
-    private void closeWindow() {
-        Window window = SwingUtilities.getWindowAncestor(RegisterView.this);
-        if (window != null) window.dispose();
+    private void setupLiveErrorClearing() {
+        KeyAdapter clearAction = new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                JComponent field = (JComponent) e.getSource();
+                // 1. Remettre bordure normale
+                field.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
+
+                // 2. Remettre le texte du label original (sans le message rouge)
+                JLabel label = fieldToLabel.get(field);
+                String original = originalLabelText.get(field);
+                if (label != null && original != null) {
+                    label.setText(original);
+                }
+            }
+        };
+
+        firstName.addKeyListener(clearAction);
+        lastName.addKeyListener(clearAction);
+        phone.addKeyListener(clearAction);
+        mail.addKeyListener(clearAction);
+        password.addKeyListener(clearAction);
+        confirmPassword.addKeyListener(clearAction);
+    }
+
+    /**
+     * Vérifie chaque champ. S'il est vide -> Bordure Rouge + Texte Rouge
+     */
+    public void highlightEmptyFields() {
+        checkAndMark(firstName);
+        checkAndMark(lastName);
+        checkAndMark(phone);
+        checkAndMark(mail);
+        checkAndMarkPwd(password);
+        checkAndMarkPwd(confirmPassword);
+    }
+
+    private void checkAndMark(JTextField field) {
+        if (field.getText().trim().isEmpty()) {
+            setErrorState(field);
+        }
+    }
+
+    private void checkAndMarkPwd(JPasswordField field) {
+        if (field.getPassword().length == 0) {
+            setErrorState(field);
+        }
+    }
+
+    // C'est ici que la magie opère pour le texte rouge
+    private void setErrorState(JComponent field) {
+        // 1. Bordure Rouge
+        field.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+
+        // 2. Label avec texte rouge HTML
+        JLabel label = fieldToLabel.get(field);
+        String original = originalLabelText.get(field);
+
+        if (label != null && original != null) {
+            // On injecte du HTML pour mettre en rouge le message d'erreur à côté du titre
+            label.setText("<html>" + original
+                    + " <font color='red' size='3'><b>* veuillez remplir le champ</b></font></html>");
+        }
+    }
+
+    public void showConfirmPasswordError(boolean hasError) {
+        if (hasError) {
+            confirmPassword.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
+            JLabel label = fieldToLabel.get(confirmPassword);
+            String original = originalLabelText.get(confirmPassword);
+            if (label != null)
+                label.setText("<html>" + original + " <font color='red'>* non identique</font></html>");
+        } else {
+            confirmPassword.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
+        }
+    }
+
+    public void clearErrors() {
+        JComponent[] fields = { firstName, lastName, phone, mail, password, confirmPassword };
+        for (JComponent field : fields) {
+            field.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1));
+            // Reset text
+            JLabel label = fieldToLabel.get(field);
+            String original = originalLabelText.get(field);
+            if (label != null)
+                label.setText(original);
+        }
+    }
+
+    // ==============================================================
+    // === MÉTHODES UTILITAIRES DE STYLING ===
+    // ==============================================================
+    private JLabel createStyledLabel(String text, int size, int style, Color color) {
+        JLabel label = new JLabel(text);
+        label.setFont(new Font("Segoe UI", style, size));
+        label.setForeground(color);
+        return label;
+    }
+
+    private JTextField createStyledTextField() {
+        JTextField field = new JTextField();
+        field.setFont(new Font("Segoe UI", Font.PLAIN, 20));
+        field.setBackground(new Color(245, 245, 245));
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(1, 10, 1, 10)));
+        return field;
+    }
+
+    private JPasswordField createStyledPasswordField() {
+        JPasswordField field = new JPasswordField();
+        field.setFont(new Font("Segoe UI", Font.PLAIN, 20));
+        field.setBackground(new Color(245, 245, 245));
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(200, 200, 200), 1),
+                BorderFactory.createEmptyBorder(1, 10, 1, 10)));
+        return field;
+    }
+
+    private JButton createStyledButton(String text, Color background, Color foreground) {
+        JButton button = new JButton(text);
+        button.setFont(new Font("Segoe UI", Font.PLAIN, 21));
+        button.setBackground(background);
+        button.setForeground(foreground);
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(background.darker(), 1),
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)));
+        button.setOpaque(true);
+
+        // Effet hover
+        button.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                button.setBackground(background.brighter());
+            }
+
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                button.setBackground(background);
+            }
+        });
+        return button;
     }
 }
