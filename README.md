@@ -24,13 +24,13 @@ Le projet suit une méthodologie Agile Scrum avec des sprints itératifs pour li
 ---
 
 ## 👥 Membres de l'équipe
-| Rôle            | Nom & Prénom     | Mail IUT                            | Identifiant IUT |
-|-----------------|------------------|------------------------------------ |-----------------|
-| Product Owner   | Fernendez Pascal | pascal.fernendez@iut-tlse3.fr       | Unknown         |
-| Scrum Master    | Minguez Tom      | tom.minguez@etu.iut-tlse3.fr        | MNT5267A        |
-| Developper      | Innocenti Julien | julien.innocenti@etu.iut-tlse3.fr   | NNJ5499A        |
-| Developer       | Mankowski Julien | julien.mankowski@etu.iut-tlse3.fr   | MNJ5124A        |
-| Developer       | Roszak Roman     | roman.roszak-croels@etu.iut-tlse3.fr| RSR5187A        |
+| Rôle            | Nom & Prénom     | Mail IUT                            |
+|-----------------|------------------|------------------------------------ |
+| Product Owner   | Fernendez Pascal | pascal.fernendez@iut-tlse3.fr       |
+| Scrum Master    | Minguez Tom      | tom.minguez@etu.iut-tlse3.fr        |
+| Developper      | Innocenti Julien | julien.innocenti@etu.iut-tlse3.fr   |
+| Developer       | Mankowski Julien | julien.mankowski@etu.iut-tlse3.fr   |
+| Developer       | Roszak Roman     | roman.roszak-croels@etu.iut-tlse3.fr|
 
 ---
 
